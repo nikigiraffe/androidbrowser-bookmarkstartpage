@@ -16,7 +16,7 @@ h1,h2{font-family:"Inter Tight",Inter,sans-serif;margin:0;line-height:1.05}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+.wrap{max-width:1000px;margin:0 auto;padding-inline:16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -64,7 +64,6 @@ main{padding:20px 0 80px}
 .note{font-size:13px;color:var(--mute);margin:-6px 4px 14px}
 </style>
 <main class="wrap">
- <p class="note" id="sample">Beispiel-Links – tippe oben auf ✎, um alles anzupassen.</p>
  <div id="list"></div>
  <button id="addG" hidden>+ Gruppe hinzufügen</button>
 </main>
@@ -127,7 +126,6 @@ function tile(g,l){
  return editing?`<button class="t" data-g="${g.id}" data-l="${l.id}">${inner}</button>`:`<a class="t" href="${esc(l.u)}">${inner}</a>`;
 }
 function render(){
- $('sample').hidden=!S.sample;
  document.body.classList.toggle('edit',editing);
  $('bEdit').setAttribute('aria-pressed',editing);$('bEdit').textContent=editing?'✓':'✎';$('bEdit').setAttribute('aria-label',editing?'Fertig':'Bearbeiten');
  $('addG').hidden=!editing;
