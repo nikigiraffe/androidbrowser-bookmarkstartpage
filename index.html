@@ -57,7 +57,7 @@ main{padding:20px 0 80px}
 .t span{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
 .ic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font:700 19px "Inter Tight",sans-serif;color:#fff}
 .ic{overflow:hidden}.ic img{width:26px;height:26px;border-radius:5px}
-.ic.own img{width:100%;height:100%;object-fit:cover;border-radius:0}
+.ic.own img{width:30px;height:30px;object-fit:contain;border-radius:7px}
 .icrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.icrow .ic{flex:none}
 .file{position:relative;overflow:hidden}.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .add{color:var(--mute)}.add .ic{background:none;color:var(--mute);border:1.5px dashed var(--line)}
@@ -172,7 +172,9 @@ function linkSheet(gid,lid){
   $('fx').onclick=()=>{img='';pv()};
   $('ff').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
    r.onload=()=>{const im=new Image();im.onload=()=>{const n=128,c=document.createElement('canvas');c.width=c.height=n;
-    const k=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-k)/2,(im.height-k)/2,k,k,0,0,n,n);
+    const x=c.getContext('2d');
+    if(/png|svg|gif/i.test(f.type)){const sc=Math.min(n/im.width,n/im.height),w=im.width*sc,h=im.height*sc;x.drawImage(im,(n-w)/2,(n-h)/2,w,h)}
+    else{const k=Math.min(im.width,im.height);x.drawImage(im,(im.width-k)/2,(im.height-k)/2,k,k,0,0,n,n)}
     img=c.toDataURL('image/webp',.85);if(!img.startsWith('data:image/webp'))img=c.toDataURL('image/png');pv()};im.src=r.result};
    r.readAsDataURL(f)};
   $('ok').onclick=()=>{const u=fixUrl($('fu').value);if(!u){$('fu').focus();return}
