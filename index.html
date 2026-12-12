@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<title>Meine Startseite</title>
+<meta name="claude:search" content="Eine persönliche, dunkle Browser-Startseite im Stil «Mitternacht»: tiefblauer Grund, grosse Uhr, Suchfeld und Gruppen von Webseiten-Kacheln mit farbigen Icon-Quadraten. Im Bearbeiten-Modus lassen sich Gruppen und Links hinzufügen, verschieben und löschen; Akzentfarbe und Suchmaschine sind einstellbar, Einstellungen lassen sich als JSON übertragen. Ähnlich wie start.me oder ein Speed-Dial.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--card:#131c2e;--card2:#1a2540;--ink:#e6ecf7;--mute:#7c8aa5;--line:#223050;--ac:#5b8def}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;min-height:100vh}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;margin:0;line-height:1.05}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:28px 0 18px}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#time{font-size:clamp(48px,14vw,76px);font-weight:700;letter-spacing:-.03em}
+#greet{color:var(--mute);margin-top:8px}
+.hbtn{display:flex;gap:8px;flex:none}
+.hbtn button{background:var(--card);border:1px solid var(--line);border-radius:12px;width:46px;height:46px;padding:0;font-size:20px;line-height:1;color:var(--mute);display:grid;place-items:center}
+.hbtn button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff}
+form#s{position:relative;margin-top:18px}
+#q{width:100%;height:54px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 104px 0 44px;text-overflow:ellipsis;font-size:17px;color:var(--ink)}
+#q::placeholder{color:var(--mute)}
+#q:focus{outline:none;border-color:var(--ac)}
+.sic{position:absolute;left:15px;top:16px;width:20px;height:20px;color:var(--mute)}
+#eng{position:absolute;right:7px;top:7px;height:40px;width:90px;border:0;border-radius:10px;background:var(--card2);padding:0 6px;font-size:13px;color:var(--mute);text-overflow:ellipsis}
+</style>
+<header class="wrap">
+ <div class="top">
+  <div><h1 id="time"></h1><div id="greet"></div></div>
+  <div class="hbtn"><button id="bEdit" aria-pressed="false" aria-label="Bearbeiten">✎</button><button id="bSet" aria-label="Einstellungen">⚙</button></div>
+ </div>
+ <form id="s" autocomplete="off"><svg class="sic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Suchen …" enterkeyhint="go" aria-label="Suchen"><select id="eng" aria-label="Suchmaschine"></select></form>
+</header>
+
+<style>
+main{padding:8px 0 80px}
+.grp{background:var(--card);border-radius:18px;padding:14px 10px 10px;margin-bottom:14px}
+.gh{display:flex;align-items:center;gap:8px;margin:0 6px 8px}
+.gh h2{font-size:15px;font-weight:600;color:var(--mute);flex:1}
+.ib{border:0;background:var(--card2);border-radius:10px;min-width:36px;height:36px;color:var(--mute)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:4px}
+.t{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 2px 8px;border-radius:14px;text-decoration:none;color:var(--ink);font-size:12.5px;text-align:center;border:0;background:none}
+.t:hover,.t:active{background:var(--card2)}
+.t span{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
+.ic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font:700 19px "Inter Tight",sans-serif;color:#fff}
+.ic img{width:26px;height:26px;border-radius:5px}
+.add{color:var(--mute)}.add .ic{background:none;color:var(--mute);border:1.5px dashed var(--line)}
+.edit .t:not(.add)::after{content:"✎";position:absolute;top:4px;right:8px;font-size:11px;background:var(--ac);color:#fff;width:20px;height:20px;border-radius:50%;display:grid;place-items:center}
+#addG{width:100%;min-height:52px;border:1.5px dashed var(--line);border-radius:18px;background:none;color:var(--mute)}
+@media(min-width:760px){#list{columns:2;column-gap:14px}.grp{break-inside:avoid}}
+.note{font-size:13px;color:var(--mute);margin:4px 4px 12px}
+</style>
+<main class="wrap">
+ <p class="note" id="sample">Beispiel-Links – tippe oben auf ✎, um alles anzupassen.</p>
+ <div id="list"></div>
+ <button id="addG" hidden>+ Gruppe hinzufügen</button>
+</main>
+
+<style>
+#dlg{position:fixed;inset:0;background:rgba(2,5,12,.7);display:none;align-items:flex-end;justify-content:center;z-index:9}
+#dlg.on{display:flex}
+.sheet{background:var(--card);border:1px solid var(--line);width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
+@media(min-width:600px){#dlg{align-items:center}.sheet{border-radius:20px}}
+.sheet h2{font-size:22px;margin-bottom:14px}
+.sheet label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
+.sheet input,.sheet select,.sheet textarea{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px;font-size:16px}
+.sheet textarea{min-height:120px;font:13px/1.4 ui-monospace,monospace}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.btn{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);padding:0 16px;font-weight:500}
+.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+.del{color:#ff6b6b}
+.sw{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sw button{width:40px;height:40px;border-radius:50%;border:3px solid transparent}
+.sw button[aria-pressed=true]{border-color:#fff}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 14px;display:none;gap:12px;align-items:center;z-index:10}
+#toast.on{display:flex}#toast button{background:none;border:0;color:var(--ac);font-weight:600;min-height:36px}
+</style>
+<div id="dlg"><div class="sheet" id="sh" role="dialog" aria-modal="true"></div></div>
+<div id="toast"><span id="tmsg"></span><button id="undo">Rückgängig</button></div>
+
+<script>
+{
+const KEY='meine-startseite-v1';
+const ENG={ddg:['DuckDuckGo','https://duckduckgo.com/?q='],google:['Google','https://www.google.com/search?q='],startpage:['Startpage','https://www.startpage.com/do/search?q='],ecosia:['Ecosia','https://www.ecosia.org/search?q='],brave:['Brave','https://search.brave.com/search?q='],wiki:['Wikipedia','https://de.wikipedia.org/w/index.php?search=']};
+const COL=['#5b8def','#2fb88a','#e0577e','#e8634a','#e8a33a','#8b7cf0','#4fc3d9'];
+const uid=()=>Math.random().toString(36).slice(2,9);
+const L=(t,u)=>({id:uid(),t,u});
+const DEF={sample:true,name:'',accent:'#5b8def',engine:'ddg',icons:true,groups:[
+ {id:uid(),name:'Alltag',links:[L('SBB','https://www.sbb.ch'),L('MeteoSchweiz','https://www.meteoschweiz.admin.ch'),L('SRF News','https://www.srf.ch/news'),L('Gmail','https://mail.google.com'),L('Kalender','https://calendar.google.com')]},
+ {id:uid(),name:'Archiv & Recherche',links:[L('Transkribus','https://app.transkribus.org'),L('e-manuscripta','https://www.e-manuscripta.ch'),L('Archives Portal','https://www.archivesportaleurope.net'),L('Wikipedia','https://de.wikipedia.org')]},
+ {id:uid(),name:'Freizeit',links:[L('YouTube','https://www.youtube.com'),L('Minecraft Wiki','https://minecraft.wiki'),L('Claude','https://claude.ai')]}]};
+let S,prev=null,editing=false;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function load(){try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r)}catch(e){}return structuredClone(DEF)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function snap(msg){prev=JSON.stringify(S);$('tmsg').textContent=msg;$('toast').classList.add('on');clearTimeout(snap.t);snap.t=setTimeout(()=>$('toast').classList.remove('on'),5000)}
+function fixUrl(u){u=u.trim();if(!u)return u;return /^[a-z]+:/i.test(u)?u:'https://'+u}
+function host(u){try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return ''}}
+function hue(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return `hsl(${h} 55% 42%)`}
+
+function applyLook(){
+ document.documentElement.style.setProperty('--ac',S.accent);
+ $('eng').innerHTML=Object.entries(ENG).map(([k,v])=>`<option value="${k}"${k===S.engine?' selected':''}>${v[0]}</option>`).join('');
+}
+function tick(){
+ const d=new Date(),h=d.getHours();
+ $('time').textContent=d.toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'});
+ const g=h<5?'Gute Nacht':h<11?'Guten Morgen':h<14?'Mahlzeit':h<18?'Guten Tag':'Guten Abend';
+ $('greet').textContent=(S.name?g+', '+S.name:g)+' · '+d.toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long'});
+}
+function tile(g,l){
+ const hst=host(l.u),ini=esc((l.t||hst||'?').trim()[0].toUpperCase());
+ const img=S.icons&&hst?`<img alt="" src="https://icons.duckduckgo.com/ip3/${esc(hst)}.ico" onerror="this.replaceWith(document.createTextNode('${ini}'))">`:ini;
+ const inner=`<div class="ic" style="background:${hue(hst||l.t)}">${img}</div><span>${esc(l.t)}</span>`;
+ return editing?`<button class="t" data-g="${g.id}" data-l="${l.id}">${inner}</button>`:`<a class="t" href="${esc(l.u)}">${inner}</a>`;
+}
+function render(){
+ $('sample').hidden=!S.sample;
+ document.body.classList.toggle('edit',editing);
+ $('bEdit').setAttribute('aria-pressed',editing);$('bEdit').textContent=editing?'✓':'✎';$('bEdit').setAttribute('aria-label',editing?'Fertig':'Bearbeiten');
+ $('addG').hidden=!editing;
+ $('list').innerHTML=S.groups.map((g,i)=>`<section class="grp"><div class="gh"><h2>${esc(g.name)}</h2>${editing?`<button class="ib" data-up="${i}" aria-label="Gruppe nach oben">↑</button><button class="ib" data-ge="${g.id}" aria-label="Gruppe bearbeiten">✎</button>`:''}</div><div class="tiles">${g.links.map(l=>tile(g,l)).join('')}${editing?`<button class="t add" data-new="${g.id}"><div class="ic">+</div><span>Link</span></button>`:''}</div></section>`).join('')||'<p class="note">Noch keine Gruppen. Tippe oben auf ✎.</p>';
+}
+function commit(){S.sample=false;save();render();applyLook();tick()}
+const G=id=>S.groups.find(g=>g.id===id);
+
+function open(html,bind){$('sh').innerHTML=html;$('dlg').classList.add('on');bind&&bind();const f=$('sh').querySelector('input,select,textarea');f&&f.focus()}
+function close(){$('dlg').classList.remove('on')}
+$('dlg').addEventListener('click',e=>{if(e.target.id==='dlg'||e.target.dataset.x!==undefined)close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+
+function linkSheet(gid,lid){
+ const g=G(gid),l=lid?g.links.find(x=>x.id===lid):{t:'',u:''};
+ open(`<h2>${lid?'Link bearbeiten':'Neuer Link'}</h2>
+ <label for="fu">Adresse</label><input id="fu" type="url" inputmode="url" value="${esc(l.u)}" placeholder="z. B. sbb.ch">
+ <label for="ft">Name</label><input id="ft" value="${esc(l.t)}" placeholder="wird sonst aus der Adresse genommen">
+ <label for="fg">Gruppe</label><select id="fg">${S.groups.map(x=>`<option value="${x.id}"${x.id===gid?' selected':''}>${esc(x.name)}</option>`).join('')}</select>
+ ${lid?`<div class="row"><button class="btn" id="mL">← Nach vorne</button><button class="btn" id="mR">Nach hinten →</button></div>`:''}
+ <div class="row"><button class="btn pri" id="ok">Speichern</button><button class="btn" data-x>Abbrechen</button>${lid?'<button class="btn del" id="rm">Löschen</button>':''}</div>`,()=>{
+  $('ok').onclick=()=>{const u=fixUrl($('fu').value);if(!u){$('fu').focus();return}
+   const t=$('ft').value.trim()||host(u)||u,ng=G($('fg').value);
+   if(lid){Object.assign(l,{t,u});if(ng!==g){g.links=g.links.filter(x=>x!==l);ng.links.push(l)}}else ng.links.push(L(t,u));
+   close();commit()};
+  if(lid){
+   const mv=d=>{const a=g.links,i=a.indexOf(l),j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];commit()};
+   $('mL').onclick=()=>mv(-1);$('mR').onclick=()=>mv(1);
+   $('rm').onclick=()=>{snap(`«${l.t}» gelöscht`);g.links=g.links.filter(x=>x!==l);close();commit()};
+  }});
+}
+function groupSheet(gid){
+ const g=gid?G(gid):null;
+ open(`<h2>${g?'Gruppe bearbeiten':'Neue Gruppe'}</h2><label for="fn">Name</label><input id="fn" value="${esc(g?.name)}">
+ <div class="row"><button class="btn pri" id="ok">Speichern</button><button class="btn" data-x>Abbrechen</button>${g?'<button class="btn del" id="rm">Gruppe löschen</button>':''}</div>`,()=>{
+  $('ok').onclick=()=>{const n=$('fn').value.trim()||'Neue Gruppe';if(g)g.name=n;else S.groups.push({id:uid(),name:n,links:[]});close();commit()};
+  if(g)$('rm').onclick=()=>{snap(`Gruppe «${g.name}» gelöscht`);S.groups=S.groups.filter(x=>x!==g);close();commit()};
+ });
+}
+function setSheet(){
+ open(`<h2>Einstellungen</h2>
+ <label for="sn">Dein Name (für die Begrüssung)</label><input id="sn" value="${esc(S.name)}">
+ <label>Akzentfarbe</label><div class="sw">${COL.map(c=>`<button style="background:${c}" data-c="${c}" aria-label="Farbe ${c}" aria-pressed="${c===S.accent}"></button>`).join('')}<input id="sc" type="color" value="${S.accent}" style="width:52px;padding:4px" aria-label="Eigene Farbe"></div>
+ <label for="si">Webseiten-Icons laden</label><select id="si"><option value="1">Ja (über DuckDuckGo)</option><option value="0">Nein, nur Buchstaben</option></select>
+ <label for="sj">Sichern & Übertragen (z. B. Handy → Computer)</label><textarea id="sj" spellcheck="false"></textarea>
+ <div class="row"><button class="btn" id="cp">Kopieren</button><button class="btn" id="im">Einfügen übernehmen</button><button class="btn del" id="rs">Zurücksetzen</button></div>
+ <div class="row"><button class="btn pri" data-x>Fertig</button></div>`,()=>{
+  $('si').value=S.icons?'1':'0';$('sj').value=JSON.stringify(S);
+  $('sn').oninput=e=>{S.name=e.target.value.trim();commit()};
+  $('si').onchange=e=>{S.icons=e.target.value==='1';commit()};
+  const setC=c=>{S.accent=c;commit();$('sh').querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c))};
+  $('sh').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>setC(b.dataset.c));
+  $('sc').oninput=e=>setC(e.target.value);
+  $('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('sj').value);$('cp').textContent='Kopiert ✓'}catch(e){$('sj').select();$('cp').textContent='Markiert – jetzt kopieren'}};
+  $('im').onclick=()=>{try{const n=JSON.parse($('sj').value);if(!Array.isArray(n.groups))throw 0;snap('Einstellungen übernommen');S=Object.assign(structuredClone(DEF),n);close();commit()}catch(e){$('im').textContent='Ungültiger Text'}};
+  $('rs').onclick=()=>{snap('Zurückgesetzt');S=structuredClone(DEF);close();save();render();applyLook();tick()};
+ });
+}
+
+$('bEdit').onclick=()=>{editing=!editing;render()};
+$('bSet').onclick=setSheet;
+$('addG').onclick=()=>groupSheet();
+$('undo').onclick=()=>{if(prev){S=JSON.parse(prev);prev=null;save();render();applyLook();tick()}$('toast').classList.remove('on')};
+$('list').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.new)linkSheet(b.dataset.new);
+ else if(b.dataset.l)linkSheet(b.dataset.g,b.dataset.l);
+ else if(b.dataset.ge)groupSheet(b.dataset.ge);
+ else if(b.dataset.up){const i=+b.dataset.up;if(i>0){const a=S.groups;[a[i-1],a[i]]=[a[i],a[i-1]];commit()}}
+});
+$('eng').onchange=e=>{S.engine=e.target.value;save()};
+$('s').addEventListener('submit',e=>{
+ e.preventDefault();const q=$('q').value.trim();if(!q)return;
+ const isUrl=/^(https?:\/\/)?[^\s]+\.[a-z]{2,}(\/\S*)?$/i.test(q);
+ const a=document.createElement('a');a.href=isUrl?fixUrl(q):ENG[S.engine][1]+encodeURIComponent(q);
+ document.body.appendChild(a);a.click();a.remove();
+});
+
+S=load();
+if(!S.accent||S.accent==='#2f5bea')S.accent='#5b8def';
+applyLook();render();tick();setInterval(tick,15000);
+}
+</script>
+</body>
+</html>
