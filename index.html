@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0b1220;--card:#131c2e;--card2:#1a2540;--ink:#e6ecf7;--mute:#7c8aa5;--line:#223050;--ac:#5b8def}
+:root{color-scheme:dark;--bg:#0b1220;--mx:#fff;--card:color-mix(in srgb,var(--bg),var(--mx) 6%);--card2:color-mix(in srgb,var(--bg),var(--mx) 11%);--line:color-mix(in srgb,var(--bg),var(--mx) 16%);--ink:#e6ecf7;--mute:#8590a6;--ac:#5b8def}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;min-height:100vh}
 h1,h2{font-family:"Inter Tight",Inter,sans-serif;margin:0;line-height:1.05}
@@ -69,10 +69,11 @@ main{padding:20px 0 80px}
 </main>
 
 <style>
-#dlg{position:fixed;inset:0;background:rgba(2,5,12,.7);display:none;align-items:flex-end;justify-content:center;z-index:9}
+#dlg{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;flex-direction:column;align-items:center;z-index:9;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #dlg.on{display:flex}
-.sheet{background:var(--card);border:1px solid var(--line);width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
-@media(min-width:600px){#dlg{align-items:center}.sheet{border-radius:20px}}
+body.lock{overflow:hidden}
+.sheet{margin-top:auto;background:var(--card);border:1px solid var(--line);width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+@media(min-width:600px){.sheet{margin:auto;border-radius:20px}}
 .sheet h2{font-size:22px;margin-bottom:14px}
 .sheet label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 .sheet input,.sheet select,.sheet textarea{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px;font-size:16px}
@@ -92,11 +93,12 @@ main{padding:20px 0 80px}
 <script>
 {
 const KEY='meine-startseite-v1';
-const ENG={ddg:['DuckDuckGo','https://duckduckgo.com/?q='],google:['Google','https://www.google.com/search?q='],startpage:['Startpage','https://www.startpage.com/do/search?q='],ecosia:['Ecosia','https://www.ecosia.org/search?q='],brave:['Brave','https://search.brave.com/search?q='],wiki:['Wikipedia','https://de.wikipedia.org/w/index.php?search=']};
+const ENG={google:['Google','https://www.google.com/search?q='],ddg:['DuckDuckGo','https://duckduckgo.com/?q='],reddit:['Reddit','https://www.reddit.com/search/?q='],wiki:['Wikipedia','https://de.wikipedia.org/w/index.php?search=']};
+const BGS=[['#0b1220','Mitternacht'],['#000000','Schwarz'],['#161616','Graphit'],['#150e1a','Aubergine'],['#0d1712','Wald'],['#14100d','Kupfer'],['#10151c','Schiefer']];
 const COL=['#5b8def','#2fb88a','#e0577e','#e8634a','#e8a33a','#8b7cf0','#4fc3d9'];
 const uid=()=>Math.random().toString(36).slice(2,9);
 const L=(t,u)=>({id:uid(),t,u});
-const DEF={sample:true,name:'',accent:'#5b8def',engine:'ddg',icons:true,groups:[
+const DEF={sample:true,name:'',accent:'#5b8def',bg:'#0b1220',engine:'google',icons:true,groups:[
  {id:uid(),name:'Alltag',links:[L('SBB','https://www.sbb.ch'),L('MeteoSchweiz','https://www.meteoschweiz.admin.ch'),L('SRF News','https://www.srf.ch/news'),L('Gmail','https://mail.google.com'),L('Kalender','https://calendar.google.com')]},
  {id:uid(),name:'Archiv & Recherche',links:[L('Transkribus','https://app.transkribus.org'),L('e-manuscripta','https://www.e-manuscripta.ch'),L('Archives Portal','https://www.archivesportaleurope.net'),L('Wikipedia','https://de.wikipedia.org')]},
  {id:uid(),name:'Freizeit',links:[L('YouTube','https://www.youtube.com'),L('Minecraft Wiki','https://minecraft.wiki'),L('Claude','https://claude.ai')]}]};
@@ -111,7 +113,12 @@ function host(u){try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){re
 function hue(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return `hsl(${h} 55% 42%)`}
 
 function applyLook(){
- document.documentElement.style.setProperty('--ac',S.accent);
+ const r=document.documentElement.style,bg=S.bg||'#0b1220';
+ r.setProperty('--ac',S.accent);r.setProperty('--bg',bg);
+ const n=parseInt(bg.slice(1),16),lum=(0.299*(n>>16)+0.587*(n>>8&255)+0.114*(n&255))/255,light=lum>.6;
+ r.setProperty('--mx',light?'#000':'#fff');r.setProperty('--ink',light?'#14171c':'#e6ecf7');r.setProperty('--mute',light?'#5c6370':'#8590a6');
+ document.documentElement.style.colorScheme=light?'light':'dark';
+ document.querySelector('meta[name=theme-color]').content=bg;
  $('eng').innerHTML=Object.entries(ENG).map(([k,v])=>`<option value="${k}"${k===S.engine?' selected':''}>${v[0]}</option>`).join('');
 }
 function tick(){
@@ -134,8 +141,8 @@ function render(){
 function commit(){S.sample=false;save();render();applyLook();tick()}
 const G=id=>S.groups.find(g=>g.id===id);
 
-function open(html,bind){$('sh').innerHTML=html;$('dlg').classList.add('on');bind&&bind();const f=$('sh').querySelector('input,select,textarea');f&&f.focus()}
-function close(){$('dlg').classList.remove('on')}
+function open(html,bind,focus){$('sh').innerHTML=html;$('dlg').scrollTop=0;$('dlg').classList.add('on');document.body.classList.add('lock');bind&&bind();if(focus){const f=$('sh').querySelector('input');f&&f.focus()}}
+function close(){$('dlg').classList.remove('on');document.body.classList.remove('lock')}
 $('dlg').addEventListener('click',e=>{if(e.target.id==='dlg'||e.target.dataset.x!==undefined)close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 
@@ -155,7 +162,7 @@ function linkSheet(gid,lid){
    const mv=d=>{const a=g.links,i=a.indexOf(l),j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];commit()};
    $('mL').onclick=()=>mv(-1);$('mR').onclick=()=>mv(1);
    $('rm').onclick=()=>{snap(`«${l.t}» gelöscht`);g.links=g.links.filter(x=>x!==l);close();commit()};
-  }});
+  }},!lid);
 }
 function groupSheet(gid){
  const g=gid?G(gid):null;
@@ -163,10 +170,11 @@ function groupSheet(gid){
  <div class="row"><button class="btn pri" id="ok">Speichern</button><button class="btn" data-x>Abbrechen</button>${g?'<button class="btn del" id="rm">Gruppe löschen</button>':''}</div>`,()=>{
   $('ok').onclick=()=>{const n=$('fn').value.trim()||'Neue Gruppe';if(g)g.name=n;else S.groups.push({id:uid(),name:n,links:[]});close();commit()};
   if(g)$('rm').onclick=()=>{snap(`Gruppe «${g.name}» gelöscht`);S.groups=S.groups.filter(x=>x!==g);close();commit()};
- });
+ },true);
 }
 function setSheet(){
  open(`<h2>Einstellungen</h2>
+ <label>Hintergrund</label><div class="sw">${BGS.map(([c,n])=>`<button style="background:${c};border-color:${c===S.bg?'#fff':'var(--line)'}" data-b="${c}" aria-label="Hintergrund ${n}" aria-pressed="${c===S.bg}"></button>`).join('')}<input id="sb" type="color" value="${S.bg||'#0b1220'}" style="width:52px;padding:4px" aria-label="Eigene Hintergrundfarbe"></div>
  <label>Akzentfarbe</label><div class="sw">${COL.map(c=>`<button style="background:${c}" data-c="${c}" aria-label="Farbe ${c}" aria-pressed="${c===S.accent}"></button>`).join('')}<input id="sc" type="color" value="${S.accent}" style="width:52px;padding:4px" aria-label="Eigene Farbe"></div>
  <label for="si">Webseiten-Icons laden</label><select id="si"><option value="1">Ja (über DuckDuckGo)</option><option value="0">Nein, nur Buchstaben</option></select>
  <label for="sj">Sichern & Übertragen (z. B. Handy → Computer)</label><textarea id="sj" spellcheck="false"></textarea>
@@ -177,6 +185,9 @@ function setSheet(){
   const setC=c=>{S.accent=c;commit();$('sh').querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c))};
   $('sh').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>setC(b.dataset.c));
   $('sc').oninput=e=>setC(e.target.value);
+  const setB=c=>{S.bg=c;commit();$('sh').querySelectorAll('[data-b]').forEach(b=>{const on=b.dataset.b===c;b.setAttribute('aria-pressed',on);b.style.borderColor=on?'#fff':'var(--line)'})};
+  $('sh').querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>setB(b.dataset.b));
+  $('sb').oninput=e=>setB(e.target.value);
   $('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('sj').value);$('cp').textContent='Kopiert ✓'}catch(e){$('sj').select();$('cp').textContent='Markiert – jetzt kopieren'}};
   $('im').onclick=()=>{try{const n=JSON.parse($('sj').value);if(!Array.isArray(n.groups))throw 0;snap('Einstellungen übernommen');S=Object.assign(structuredClone(DEF),n);close();commit()}catch(e){$('im').textContent='Ungültiger Text'}};
   $('rs').onclick=()=>{snap('Zurückgesetzt');S=structuredClone(DEF);close();save();render();applyLook();tick()};
@@ -204,6 +215,8 @@ $('s').addEventListener('submit',e=>{
 
 S=load();
 if(!S.accent||S.accent==='#2f5bea')S.accent='#5b8def';
+if(!S.bg)S.bg='#0b1220';
+if(!ENG[S.engine])S.engine='google';
 applyLook();render();tick();setInterval(tick,15000);
 }
 </script>
