@@ -56,9 +56,17 @@ main{padding:20px 0 80px}
 .t:hover,.t:active{background:var(--card2)}
 .t span{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
 .ic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font:700 19px "Inter Tight",sans-serif;color:#fff}
-.ic img{width:26px;height:26px;border-radius:5px}
+.ic{overflow:hidden}.ic img{width:26px;height:26px;border-radius:5px}
+.ic.own img{width:100%;height:100%;object-fit:cover;border-radius:0}
+.icrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.icrow .ic{flex:none}
+.file{position:relative;overflow:hidden}.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .add{color:var(--mute)}.add .ic{background:none;color:var(--mute);border:1.5px dashed var(--line)}
 .edit .t:not(.add)::after{content:"✎";position:absolute;top:4px;right:8px;font-size:11px;background:var(--ac);color:#fff;width:20px;height:20px;border-radius:50%;display:grid;place-items:center}
+.edit .t{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.x{position:absolute;top:2px;left:6px;width:22px;height:22px;border-radius:50%;background:#e5484d;color:#fff;border:0;padding:0;font:600 15px/1 Inter,sans-serif;display:grid;place-items:center;z-index:2}
+.x::after{content:"";position:absolute;inset:-9px}
+.t.drag{opacity:.25}
+#ghost{position:fixed;pointer-events:none;z-index:20;transform:translate(-50%,-50%) scale(1.12);background:var(--card2);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 #addG{width:100%;min-height:52px;border:1.5px dashed var(--line);border-radius:18px;background:none;color:var(--mute)}
 @media(min-width:760px){#list{columns:2;column-gap:14px}.grp{break-inside:avoid}}
 .note{font-size:13px;color:var(--mute);margin:-6px 4px 14px}
@@ -106,7 +114,7 @@ let S,prev=null,editing=false;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function load(){try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r)}catch(e){}return structuredClone(DEF)}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){snap('Speicher voll – Bild zu gross?')}}
 function snap(msg){prev=JSON.stringify(S);$('tmsg').textContent=msg;$('toast').classList.add('on');clearTimeout(snap.t);snap.t=setTimeout(()=>$('toast').classList.remove('on'),5000)}
 function fixUrl(u){u=u.trim();if(!u)return u;return /^[a-z]+:/i.test(u)?u:'https://'+u}
 function host(u){try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return ''}}
@@ -128,15 +136,17 @@ function tick(){
 }
 function tile(g,l){
  const hst=host(l.u),ini=esc((l.t||hst||'?').trim()[0].toUpperCase());
+ if(l.img){const inner=`<div class="ic own" style="background:${hue(hst||l.t)}"><img alt="" src="${esc(l.img)}"></div><span>${esc(l.t)}</span>`;
+  return editing?`<div class="t" role="button" tabindex="0" data-g="${g.id}" data-l="${l.id}">${inner}<button class="x" aria-label="${esc(l.t)} löschen">×</button></div>`:`<a class="t" href="${esc(l.u)}">${inner}</a>`}
  const img=S.icons&&hst?`<img alt="" src="https://icons.duckduckgo.com/ip3/${esc(hst)}.ico" onerror="this.replaceWith(document.createTextNode('${ini}'))">`:ini;
  const inner=`<div class="ic" style="background:${hue(hst||l.t)}">${img}</div><span>${esc(l.t)}</span>`;
- return editing?`<button class="t" data-g="${g.id}" data-l="${l.id}">${inner}</button>`:`<a class="t" href="${esc(l.u)}">${inner}</a>`;
+ return editing?`<div class="t" role="button" tabindex="0" data-g="${g.id}" data-l="${l.id}">${inner}<button class="x" aria-label="${esc(l.t)} löschen">×</button></div>`:`<a class="t" href="${esc(l.u)}">${inner}</a>`;
 }
 function render(){
  document.body.classList.toggle('edit',editing);
  $('bEdit').setAttribute('aria-pressed',editing);$('bEdit').textContent=editing?'✓':'✎';$('bEdit').setAttribute('aria-label',editing?'Fertig':'Bearbeiten');
  $('addG').hidden=!editing;
- $('list').innerHTML=S.groups.map((g,i)=>`<section class="grp"><div class="gh"><h2>${esc(g.name)}</h2>${editing?`<button class="ib" data-up="${i}" aria-label="Gruppe nach oben">↑</button><button class="ib" data-ge="${g.id}" aria-label="Gruppe bearbeiten">✎</button>`:''}</div><div class="tiles">${g.links.map(l=>tile(g,l)).join('')}${editing?`<button class="t add" data-new="${g.id}"><div class="ic">+</div><span>Link</span></button>`:''}</div></section>`).join('')||'<p class="note">Noch keine Gruppen. Tippe oben auf ✎.</p>';
+ $('list').innerHTML=S.groups.map((g,i)=>`<section class="grp"><div class="gh"><h2>${esc(g.name)}</h2>${editing?`<button class="ib" data-up="${i}" aria-label="Gruppe nach oben">↑</button><button class="ib" data-ge="${g.id}" aria-label="Gruppe bearbeiten">✎</button>`:''}</div><div class="tiles" data-tg="${g.id}">${g.links.map(l=>tile(g,l)).join('')}${editing?`<button class="t add" data-new="${g.id}"><div class="ic">+</div><span>Link</span></button>`:''}</div></section>`).join('')||'<p class="note">Noch keine Gruppen. Tippe oben auf ✎.</p>';
 }
 function commit(){S.sample=false;save();render();applyLook();tick()}
 const G=id=>S.groups.find(g=>g.id===id);
@@ -151,12 +161,23 @@ function linkSheet(gid,lid){
  open(`<h2>${lid?'Link bearbeiten':'Neuer Link'}</h2>
  <label for="fu">Adresse</label><input id="fu" type="url" inputmode="url" value="${esc(l.u)}" placeholder="z. B. sbb.ch">
  <label for="ft">Name</label><input id="ft" value="${esc(l.t)}" placeholder="wird sonst aus der Adresse genommen">
+ <label>Icon</label><div class="icrow"><div class="ic own" id="pv"></div><label class="btn file" style="display:grid;place-items:center;margin:0;color:var(--ink)">Eigenes Bild wählen<input id="ff" type="file" accept="image/*"></label><button class="btn" id="fx">Standard-Icon</button></div>
  <label for="fg">Gruppe</label><select id="fg">${S.groups.map(x=>`<option value="${x.id}"${x.id===gid?' selected':''}>${esc(x.name)}</option>`).join('')}</select>
  ${lid?`<div class="row"><button class="btn" id="mL">← Nach vorne</button><button class="btn" id="mR">Nach hinten →</button></div>`:''}
  <div class="row"><button class="btn pri" id="ok">Speichern</button><button class="btn" data-x>Abbrechen</button>${lid?'<button class="btn del" id="rm">Löschen</button>':''}</div>`,()=>{
+  let img=l.img||'';
+  const pv=()=>{const box=$('pv'),u=fixUrl($('fu').value),h=host(u);box.style.background=hue(h||$('ft').value||'?');
+   box.innerHTML=img?`<img alt="" src="${esc(img)}">`:esc((($('ft').value||h||'?').trim()[0]||'?').toUpperCase());$('fx').hidden=!img};
+  pv();$('fu').addEventListener('input',pv);$('ft').addEventListener('input',pv);
+  $('fx').onclick=()=>{img='';pv()};
+  $('ff').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+   r.onload=()=>{const im=new Image();im.onload=()=>{const n=128,c=document.createElement('canvas');c.width=c.height=n;
+    const k=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-k)/2,(im.height-k)/2,k,k,0,0,n,n);
+    img=c.toDataURL('image/webp',.85);if(!img.startsWith('data:image/webp'))img=c.toDataURL('image/png');pv()};im.src=r.result};
+   r.readAsDataURL(f)};
   $('ok').onclick=()=>{const u=fixUrl($('fu').value);if(!u){$('fu').focus();return}
    const t=$('ft').value.trim()||host(u)||u,ng=G($('fg').value);
-   if(lid){Object.assign(l,{t,u});if(ng!==g){g.links=g.links.filter(x=>x!==l);ng.links.push(l)}}else ng.links.push(L(t,u));
+   if(lid){Object.assign(l,{t,u});if(img)l.img=img;else delete l.img;if(ng!==g){g.links=g.links.filter(x=>x!==l);ng.links.push(l)}}else{const n=L(t,u);if(img)n.img=img;ng.links.push(n)}
    close();commit()};
   if(lid){
    const mv=d=>{const a=g.links,i=a.indexOf(l),j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];commit()};
@@ -199,12 +220,64 @@ $('bSet').onclick=setSheet;
 $('addG').onclick=()=>groupSheet();
 $('undo').onclick=()=>{if(prev){S=JSON.parse(prev);prev=null;save();render();applyLook();tick()}$('toast').classList.remove('on')};
 $('list').addEventListener('click',e=>{
- const b=e.target.closest('button');if(!b)return;
+ if(justDragged)return;
+ const x=e.target.closest('.x');
+ if(x){const t=x.closest('[data-l]'),g=G(t.dataset.g),l=g.links.find(k=>k.id===t.dataset.l);snap(`«${l.t}» gelöscht`);g.links=g.links.filter(k=>k!==l);commit();return}
+ const b=e.target.closest('button,[data-l]');if(!b)return;
  if(b.dataset.new)linkSheet(b.dataset.new);
  else if(b.dataset.l)linkSheet(b.dataset.g,b.dataset.l);
  else if(b.dataset.ge)groupSheet(b.dataset.ge);
  else if(b.dataset.up){const i=+b.dataset.up;if(i>0){const a=S.groups;[a[i-1],a[i]]=[a[i],a[i-1]];commit()}}
 });
+$('list').addEventListener('keydown',e=>{const t=e.target.closest('[data-l]');if(t&&e.target===t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();linkSheet(t.dataset.g,t.dataset.l)}});
+
+let lp=null,drag=null,ghost=null,justDragged=false,lx=0,ly=0;
+$('list').addEventListener('pointerdown',e=>{
+ if(!editing||e.button>0)return;
+ const t=e.target.closest('.t[data-l]');if(!t||e.target.closest('.x'))return;
+ lx=e.clientX;ly=e.clientY;
+ lp={t,sx:lx,sy:ly,timer:setTimeout(()=>startDrag(t),380)};
+});
+function startDrag(t){
+ lp=null;drag=t;
+ ghost=t.cloneNode(true);ghost.id='ghost';ghost.style.width=t.offsetWidth+'px';
+ document.body.appendChild(ghost);t.classList.add('drag');
+ try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}
+ place(lx,ly);
+}
+function place(x,y){ghost.style.left=x+'px';ghost.style.top=y+'px'}
+function dragMove(x,y){
+ place(x,y);
+ const el=document.elementFromPoint(x,y);if(!el)return;
+ const over=el.closest('.t[data-l]');
+ if(over&&over!==drag){
+  const r=over.getBoundingClientRect(),after=x>r.left+r.width/2;
+  if(after){if(over.nextElementSibling!==drag)over.parentNode.insertBefore(drag,over.nextElementSibling)}
+  else if(over.previousElementSibling!==drag)over.parentNode.insertBefore(drag,over);
+ }else if(!over){
+  const tl=el.closest('.tiles');
+  if(tl&&!tl.contains(drag))tl.insertBefore(drag,tl.querySelector('.add'));
+ }
+ if(y<70)window.scrollBy(0,-12);else if(y>innerHeight-70)window.scrollBy(0,12);
+}
+function endDrag(){
+ ghost.remove();ghost=null;drag.classList.remove('drag');drag=null;
+ const all={};S.groups.forEach(g=>g.links.forEach(l=>all[l.id]=l));
+ document.querySelectorAll('#list .tiles').forEach(tl=>{const g=G(tl.dataset.tg);if(g)g.links=[...tl.querySelectorAll('[data-l]')].map(n=>all[n.dataset.l]).filter(Boolean)});
+ justDragged=true;setTimeout(()=>justDragged=false,350);
+ commit();
+}
+window.addEventListener('pointermove',e=>{
+ lx=e.clientX;ly=e.clientY;
+ if(lp&&Math.hypot(lx-lp.sx,ly-lp.sy)>10){clearTimeout(lp.timer);lp=null}
+ if(drag)dragMove(lx,ly);
+});
+const stop=()=>{if(lp){clearTimeout(lp.timer);lp=null}if(drag)endDrag()};
+window.addEventListener('pointerup',stop);
+window.addEventListener('pointercancel',stop);
+document.addEventListener('touchmove',e=>{if(drag)e.preventDefault()},{passive:false});
+document.addEventListener('contextmenu',e=>{if(editing&&e.target.closest('#list'))e.preventDefault()});
+
 $('eng').onchange=e=>{S.engine=e.target.value;save()};
 $('s').addEventListener('submit',e=>{
  e.preventDefault();const q=$('q').value.trim();if(!q)return;
