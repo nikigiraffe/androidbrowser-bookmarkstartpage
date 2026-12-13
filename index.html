@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <meta name="theme-color" content="#0b1220">
 <title>Meine Startseite</title>
 <meta name="claude:search" content="Eine persönliche, dunkle Browser-Startseite im Stil «Mitternacht»: tiefblauer Grund, grosse Uhr, Suchfeld und Gruppen von Webseiten-Kacheln mit farbigen Icon-Quadraten. Im Bearbeiten-Modus lassen sich Gruppen und Links hinzufügen, verschieben und löschen; Akzentfarbe und Suchmaschine sind einstellbar, Einstellungen lassen sich als JSON übertragen. Ähnlich wie start.me oder ein Speed-Dial.">
@@ -77,10 +77,10 @@ main{padding:20px 0 80px}
 </main>
 
 <style>
-#dlg{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;flex-direction:column;align-items:center;z-index:9;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#dlg{position:fixed;top:0;left:0;right:0;bottom:0;height:100dvh;background:rgba(0,0,0,.65);display:none;flex-direction:column;align-items:center;z-index:9;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #dlg.on{display:flex}
 body.lock{overflow:hidden}
-.sheet{margin-top:auto;background:var(--card);border:1px solid var(--line);width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+.sheet{margin-top:auto;background:var(--card);border:1px solid var(--line);width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:20px 16px calc(28px + env(safe-area-inset-bottom))}
 @media(min-width:600px){.sheet{margin:auto;border-radius:20px}}
 .sheet h2{font-size:22px;margin-bottom:14px}
 .sheet label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
@@ -151,8 +151,9 @@ function render(){
 function commit(){S.sample=false;save();render();applyLook();tick()}
 const G=id=>S.groups.find(g=>g.id===id);
 
-function open(html,bind,focus){$('sh').innerHTML=html;$('dlg').scrollTop=0;$('dlg').classList.add('on');document.body.classList.add('lock');bind&&bind();if(focus){const f=$('sh').querySelector('input');f&&f.focus()}}
+function open(html,bind,focus){$('sh').innerHTML=html;$('dlg').scrollTop=0;$('dlg').classList.add('on');document.body.classList.add('lock');bind&&bind()}
 function close(){$('dlg').classList.remove('on');document.body.classList.remove('lock')}
+$('dlg').addEventListener('focusin',e=>{if(e.target.matches('input,textarea,select'))setTimeout(()=>e.target.scrollIntoView({block:'center'}),300)});
 $('dlg').addEventListener('click',e=>{if(e.target.id==='dlg'||e.target.dataset.x!==undefined)close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 
