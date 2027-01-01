@@ -31,31 +31,43 @@ Die Seite soll wie ein Teil seines eigenen Windows-Startmenüs wirken (WPF-Progr
 - Suchfeld mit Auswahl der Suchmaschine. **Nur Google (Standard), DuckDuckGo, Reddit, Wikipedia**, in dieser Reihenfolge.
 - Gruppen als Karten: eine Spalte, ab 760 px zwei, ab 1100 px drei. Jede Gruppe kommt in die gerade kürzeste Spalte.
 - Kacheln: Icon 30 px auf neutraler Fläche 46 px. Ohne Icon der Anfangsbuchstabe auf einem gedämpften Farbton aus dem Host (`hue()`).
-- Beim Bearbeiten wie Ansicht 2 im Startmenü: Kachel mit Rand, Stift links oben, × rechts oben, gestrichelte Flächen zum Hinzufügen.
+- Beim Bearbeiten wie Ansicht 2 im Startmenü: Kachel mit Rand, Stift links oben, × rechts oben, gestrichelte Flächen zum Hinzufügen. Der Gruppenname ist dann direkt ein Eingabefeld, links davon der Griff, rechts ×.
+- Menüs haben Symbole. Was den Platz wechselt, federt (`glide()`, `settle()`), ausser Windows oder Android verlangen weniger Bewegung.
 - In Fenstern stehen die Knöpfe unten rechts, erst «Abbrechen», dann «Speichern», «Löschen» links.
 
 ## Daten
 
 - `localStorage`, Schlüssel **`meine-startseite-v1`**. Diesen Schlüssel nicht ändern, sonst verliert der Nutzer seine Einrichtung. Bei neuen Feldern immer mit Standardwert ergänzen (in `clean()`). `clean()` prüft alles, was aus dem Speicher oder aus eingefügtem Text kommt, und übersetzt alte Stände ohne `theme`.
-- Aufbau: `{ sample, name, theme, accent, bg, engine, icons, iconSrc, groups:[{ id, name, links:[{ id, t, u, img? }] }] }`
+- Aufbau: `{ sample, name, theme, accent, bg, engine, icons, iconSrc, shuffle, day, groups:[{ id, name, links:[{ id, t, u, img? }] }] }`
   - `t` = Name, `u` = URL, `img` = eigenes Icon als Data-URL (128×128, WebP oder PNG)
 - Übertragen zwischen Browsern: ⚙ → «Kopieren» (ganzes JSON, inklusive eigener Bilder) → im anderen Browser einfügen → «Übernehmen». So überträgt der Nutzer von Firefox zu Nightly.
 
+## Bedienung: wie im Startmenü (gewünscht, Januar 2027)
+
+- **Suche** (`hits()`, `query()`): Lostippen genügt. Gleiche Bewertung wie `Search.Score` in `src\Data.cs`: Name, Wortanfang, Anfangsbuchstaben, Tippfehler. Dazu Rechnen (`sum()`), Adressen, `wiki Bern` oder `reddit …` und Befehle mit `>` (`verbs()`).
+  - Bewusst anders als im Startmenü: Nur klare Treffer (ab `STRONG`) stehen vor der Websuche. Bei Vermutungen («Meintest du») sucht Enter weiter im Web, sonst öffnet sich beim Googeln ungewollt ein Link.
+- **Menü** bei Rechtsklick und am Handy bei langem Drücken: für Kachel, Gruppe und leere Fläche (`linkMenu`, `groupMenu`, `pageMenu`). Mit Umschalttaste kommt das Menü des Browsers. Beim Bearbeiten heisst langes Drücken verschieben.
+- **Tasten:** Pfeile, Enter, Strg+Enter (neuer Tab), F2, Entf, Strg+Z, Strg+V mit einer Adresse. Esc schliesst immer das Oberste (`shut()`).
+- **Zurück-Taste am Handy** schliesst Menü, Fenster oder Bearbeiten (`layers()`). Ein Verlaufseintrag gilt für alles Offene zusammen. `history.back()` braucht etwas Zeit, darum `skip` nicht entfernen.
+- **Ziehen:** Kacheln und Gruppen, ausserdem Links von aussen auf eine Gruppe.
+- **Jeden Tag ein anderes Farbschema** (`S.shuffle`, `S.day`, `daily()`), Standard aus.
+- Wie oft ein Link geöffnet wurde, steht unter `meine-startseite-v1-oft`, nur in diesem Browser und nicht in der Sicherung. Es ordnet nur die Treffer.
+
 ## Funktionen (alle vorhanden)
 
-- Bearbeiten-Modus: Links hinzufügen, bearbeiten (Name, Adresse, Gruppe, eigenes Icon) und verschieben (nach vorne/hinten, andere Gruppe). Gruppen hinzufügen, umbenennen, löschen und mit ↑ nach oben verschieben.
+- Bearbeiten-Modus: Links hinzufügen, bearbeiten (Name, Adresse, Gruppe, eigenes Icon) und verschieben (nach vorne/hinten, andere Gruppe). Gruppen hinzufügen, umbenennen, löschen und verschieben.
 - Mit der Maus lässt sich eine Kachel sofort ziehen, Esc bricht ab.
 - **Langes Drücken (ca. 380 ms) und Ziehen** ordnet Kacheln neu, auch über Gruppen hinweg (Pointer-Events, Ghost-Element, Auto-Scroll am Rand, `touchmove` mit `preventDefault` nur während des Ziehens).
 - **×** oben rechts an jeder Kachel löscht direkt. Danach erscheint ein Toast mit «Rückgängig».
 - Eigenes Icon hochladen: Fotos werden quadratisch aus der Mitte zugeschnitten, PNG/SVG/GIF nur verkleinert (transparent bleibt transparent). Angezeigt **klein und zentriert** (30 px, Radius 7 px) auf der Kachelfläche, wie die normalen Favicons.
-- Einstellungen: Farbschema, Akzentfarbe (7 Vorgaben und eigene), Quelle der Icons, Sichern/Übertragen, Zurücksetzen.
+- Einstellungen: Farbschema, Akzentfarbe (7 Vorgaben und eigene), Quelle der Icons, Sichern als Datei oder Text, Zurücksetzen.
 
 ## Bekannte Stolpersteine (schon behoben, nicht wieder einbauen)
 
 - `.wrap` darf nur `padding-inline` setzen. Ein `padding`-Kürzel hat früher die Abstände von `header` und `main` überschrieben (Uhr klebte am Rand, Suchfeld an den Kacheln).
 - Dialoge: `#dlg` ist selbst der Scroll-Container (`height:100dvh`, `overscroll-behavior:contain`), der Body wird gesperrt (`body.lock`). **Kein Autofokus** beim Öffnen, sonst springt die Tastatur auf und schneidet das Fenster ab. Im Viewport-Meta steht `interactive-widget=resizes-content`.
 - Die Einstellungen sind früher beim Scrollen hin und her gesprungen, weil Firefox seine Leiste ein- und ausblendet. Gelöst durch das Sperren des Bodys.
-- Jede Änderung an `S` läuft durch `change()`. «Rückgängig» gilt nur bis zur nächsten Änderung, sonst verwirft es Neues.
+- Jede Änderung an `S` läuft durch `change()` (oder `quiet()`, wenn nichts neu gezeichnet werden darf, etwa beim Umbenennen: sonst verschwindet der Knopf, auf den man gerade klickt). «Rückgängig» gilt nur bis zur nächsten Änderung, sonst verwirft es Neues.
 - Die Seite ist oft in mehreren Tabs offen. `pull()` übernimmt Änderungen aus anderen Tabs, sonst überschreibt ein alter Tab sie beim nächsten Speichern.
 - Unvollständiger Text beim Einfügen hat die Seite früher dauerhaft leer gemacht. Darum nie ungeprüft nach `S` schreiben.
 - Fenster schliessen sich bei einem Klick daneben nur, wenn auch das Drücken daneben begann (sonst beim Markieren von Text).
