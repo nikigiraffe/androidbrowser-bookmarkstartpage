@@ -66,16 +66,16 @@ form#s>.g{margin-left:15px}
 
 <style>
 main{padding-block:18px calc(80px + env(safe-area-inset-bottom))}
-/* Raster: alle Masse einer Gruppe hängen an --z (Grösse). Ein Schritt nach unten ist 31 px: Kopf und Ränder 2 Schritte, eine Kachelreihe 3.
+/* Raster: alle Masse einer Gruppe hängen an --z (Grösse). Eine Rasterzeile ist 84 px. Kopf samt Rändern und Abstand ist genau eine Zeile, eine Kachelreihe auch, darum stehen Unterkanten immer bündig.
    Beim Bearbeiten ist alles genau gleich hoch wie sonst, darum stimmt die Anordnung danach. */
 #list{position:relative}
-.grp{--f:calc(.4 + .6*var(--z));--gap:calc(4px*var(--z));--gc:var(--ac);--gl:var(--lit);--go:var(--on);display:flex;flex-direction:column;background:var(--gb,var(--card));color:var(--ink);border-radius:calc(var(--round)*var(--f));padding:calc(8px*var(--z)) calc(8px*var(--z)) calc(10px*var(--z))}
+.grp{--f:calc(.4 + .6*var(--z));--gap:calc(4px*var(--z));--gc:var(--ac);--gl:var(--lit);--go:var(--on);display:flex;flex-direction:column;background:var(--gb,var(--card));color:var(--ink);border-radius:calc(var(--round)*var(--f));padding:calc(9px*var(--z)) calc(8px*var(--z)) calc(13px*var(--z))}
 #list>.grp{position:absolute}
 .grp.over{background:var(--pick)}
 .gh h2,.t,.hit{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.gh{display:flex;align-items:center;gap:2px;height:calc(36px*var(--z));padding:0 calc(8px*var(--z));flex:none;position:relative}
+.gh{display:flex;align-items:center;gap:2px;height:calc(42px*var(--z));margin-bottom:calc(12px*var(--z));padding:0 calc(8px*var(--z));flex:none;position:relative}
 .gh h2{font:600 calc(15px*var(--f))/1.3 var(--text);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.edit #list .gh,#ghost .gh{padding:0 0 calc(4px*var(--z))}
+.edit #list .gh,#ghost .gh{padding:0}
 /* Beim Bearbeiten ist der Name selbst das Eingabefeld, links der Griff zum Verschieben, rechts die Punkte mit dem Menü */
 .gn{flex:1;height:100%;border:0;border-radius:calc(10px*var(--f));background:var(--well);box-shadow:inset 0 0 0 1px var(--line);padding:0 calc(10px*var(--f));font-weight:600;font-size:calc(16px*var(--f));outline-offset:0}
 .ib{position:relative;border:0;background:none;border-radius:8px;width:calc(30px*var(--f));height:100%;padding:0;display:grid;place-items:center;flex:none;color:var(--mute)}
@@ -84,10 +84,10 @@ main{padding-block:18px calc(80px + env(safe-area-inset-bottom))}
 .ib.dots .g{stroke-width:2.6}.ib.hp{display:none}.full:not(.slim) .ib.hp{display:grid}
 .grip{touch-action:none;cursor:grab}.grip .g{stroke-width:2.4}
 /* Rechter Rand zum Ziehen der Breite */
-.wd{position:absolute;right:-9px;top:calc(40px*var(--z));bottom:0;width:21px;border:0;padding:0;background:none;cursor:ew-resize;touch-action:none;z-index:3}
+.wd{position:absolute;right:-9px;top:calc(58px*var(--z));bottom:0;width:21px;border:0;padding:0;background:none;cursor:ew-resize;touch-action:none;z-index:3}
 .wd::after{content:"";position:absolute;right:7px;top:50%;width:4px;height:30px;margin-top:-15px;border-radius:2px;background:color-mix(in srgb,var(--ink0) 45%,transparent)}
-.tiles{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--c,4),1fr);grid-auto-rows:calc(89px*var(--z));gap:var(--gap)}
-.t{position:relative;display:flex;flex-direction:column;align-items:center;gap:calc(7px*var(--z));padding:calc(10px*var(--z)) 2px 0;border-radius:calc(10px*var(--f));text-decoration:none;color:var(--ink);font-size:calc(13px*var(--f));line-height:calc(17px*var(--z));text-align:center;border:0;background:none;transition:background .12s}
+.tiles{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--c,4),1fr);grid-auto-rows:calc(80px*var(--z));gap:var(--gap)}
+.t{position:relative;display:flex;flex-direction:column;align-items:center;gap:calc(6px*var(--z));padding:calc(7px*var(--z)) 2px 0;border-radius:calc(10px*var(--f));text-decoration:none;color:var(--ink);font-size:calc(13px*var(--f));line-height:calc(17px*var(--z));text-align:center;border:0;background:none;transition:background .12s}
 .t:active,.t.on{background:var(--pick)}.t>.ic{transition:transform .16s cubic-bezier(.3,1.5,.5,1)}body:not(.edit) .t:active>.ic{transform:scale(.93)}
 .t>span{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 4px;margin:-2px 0}
 .ic{width:calc(46px*var(--z));height:calc(46px*var(--z));border-radius:calc(var(--round)*var(--z));display:grid;place-items:center;overflow:hidden;font:600 calc(20px*var(--z))/1 var(--disp);color:var(--ink);background:color-mix(in srgb,var(--tile),var(--ink) 11%);flex:none}
@@ -108,8 +108,8 @@ main{padding-block:18px calc(80px + env(safe-area-inset-bottom))}
 .s-ton{--gb:color-mix(in srgb,var(--tile),var(--gc) 26%)}
 .s-voll{--gb:var(--gc)}
 .s-voll,.s-kopf .gh{--ink:var(--go);--tile:var(--gc);--mute:color-mix(in srgb,var(--go) 82%,var(--gc));--lit:var(--go);--hover:color-mix(in srgb,var(--ink) 12%,transparent);--pick:color-mix(in srgb,var(--ink) 20%,transparent);--card:color-mix(in srgb,var(--ink) 7%,transparent);--line:color-mix(in srgb,var(--ink) 22%,transparent);color:var(--ink)}
-.s-kopf .gh,.edit #list .s-kopf .gh,#ghost.s-kopf .gh{height:calc(38px*var(--z));margin:calc(-8px*var(--z)) calc(-8px*var(--z)) calc(6px*var(--z));padding:0 calc(16px*var(--z));background:var(--gc);border-radius:calc(var(--round)*var(--f)) calc(var(--round)*var(--f)) 0 0}
-.edit #list .s-kopf .gh,#ghost.s-kopf .gh{padding:calc(3px*var(--z)) calc(8px*var(--z))}
+.s-kopf .gh,.edit #list .s-kopf .gh,#ghost.s-kopf .gh{height:calc(44px*var(--z));margin:calc(-9px*var(--z)) calc(-8px*var(--z)) calc(19px*var(--z));padding:0 calc(16px*var(--z));background:var(--gc);border-radius:calc(var(--round)*var(--f)) calc(var(--round)*var(--f)) 0 0}
+.edit #list .s-kopf .gh,#ghost.s-kopf .gh{padding:calc(4px*var(--z)) calc(8px*var(--z))}
 .s-strich::after{content:"";position:absolute;left:0;top:calc(11px*var(--z));bottom:calc(11px*var(--z));width:4px;border-radius:0 4px 4px 0;background:var(--gl)}
 .s-rahmen,.s-ohne{--gb:transparent}.s-rahmen{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--gl) 75%,transparent)}
 .s-tief{--gb:var(--deep);box-shadow:inset 0 0 0 1px var(--line),inset 0 2px 6px rgba(0,0,0,.18)}
@@ -118,7 +118,7 @@ main{padding-block:18px calc(80px + env(safe-area-inset-bottom))}
 .k-liste .tiles{grid-auto-rows:minmax(0,1fr)}
 .k-liste .t{flex-direction:row;text-align:left;padding:0 calc(8px*var(--z));gap:calc(8px*var(--z))}.k-liste .t>span{flex:1;font-size:calc(14px*var(--f))}
 .k-liste .ic{--s:calc(32px*var(--z));width:var(--s);height:var(--s);border-radius:calc(9px*var(--z));font-size:calc(15px*var(--z))}.k-liste .ic img{width:68%;height:68%;border-radius:calc(5px*var(--z))}
-.k-symbole .tiles{grid-auto-rows:calc(58px*var(--z))}.k-symbole .t{padding:0;justify-content:center}.k-symbole .t>span{display:none}.k-symbole .chip{--k:calc(21px*var(--f));top:0}.k-symbole .chip.x{right:0}
+.k-symbole .tiles{grid-auto-rows:minmax(0,1fr)}.k-symbole .ic{--s:calc(36px*var(--z));width:var(--s);height:var(--s);border-radius:calc(10px*var(--z));font-size:calc(17px*var(--z))}.k-symbole .ic img{width:70%;height:70%;border-radius:calc(5px*var(--z))}.k-symbole .t{padding:0;justify-content:center}.k-symbole .t>span{display:none}.k-symbole .chip{--k:calc(19px*var(--f));top:0}.k-symbole .chip.x{right:0}
 .k-liste .chip.p,.k-symbole .chip.p{display:none}.k-liste .chip.x{top:calc(50% - var(--k)/2);right:5px}.edit .k-liste .t[data-l]{padding-right:calc(34px*var(--f))}
 .k-bunt .t:not(.add),.edit #list .k-bunt .t:not(.add),#ghost.k-bunt .t{background:color-mix(in srgb,var(--tile),hsl(var(--h) 65% 55%) 34%)}.k-bunt .ic{background:color-mix(in srgb,var(--ink) 12%,transparent)}.k-bunt .t:active{box-shadow:inset 0 0 0 99px var(--hover)}
 .drag{opacity:.3}
@@ -239,7 +239,7 @@ const FACE={'':'Glas',ton:'Getönt',voll:'Farbig',kopf:'Kopfzeile',strich:'Strei
 const TINTED=['ton','voll','kopf','strich','rahmen'];
 const uid=()=>Math.random().toString(36).slice(2,9);
 const L=(t,u)=>({id:uid(),t,u});
-const fresh=()=>({sample:true,name:'',theme:FIRST,accent:LOOKS[FIRST][5],bg:LOOKS[FIRST][0],engine:'google',icons:true,iconSrc:'ddg',shuffle:false,size:{s:1,l:1},wide:false,groups:[
+const fresh=()=>({sample:true,name:'',theme:FIRST,accent:LOOKS[FIRST][5],bg:LOOKS[FIRST][0],engine:'google',icons:true,iconSrc:'ddg',shuffle:false,grid:2,size:{s:1,l:1},wide:false,groups:[
  {id:uid(),name:'Alltag',links:[L('SBB','https://www.sbb.ch'),L('MeteoSchweiz','https://www.meteoschweiz.admin.ch'),L('SRF News','https://www.srf.ch/news'),L('Gmail','https://mail.google.com'),L('Kalender','https://calendar.google.com')]},
  {id:uid(),name:'Archiv & Recherche',links:[L('Transkribus','https://app.transkribus.org'),L('e-manuscripta','https://www.e-manuscripta.ch'),L('Archives Portal','https://www.archivesportaleurope.net'),L('Wikipedia','https://de.wikipedia.org')]},
  {id:uid(),name:'Freizeit',links:[L('YouTube','https://www.youtube.com'),L('Minecraft Wiki','https://minecraft.wiki'),L('Claude','https://claude.ai')]}]});
@@ -259,6 +259,7 @@ function clean(n){
  const spot=p=>Array.isArray(p)&&p.length===3&&p.every(v=>Number.isInteger(v)&&v>=0&&v<5000),pct=v=>v>=.7&&v<=1.4?Math.round(v*10)/10:1;
  o.groups.forEach(g=>{for(const k of ['s','l'])if(!spot(g[k]))delete g[k];if(!g.face||!Object.hasOwn(FACE,g.face))delete g.face;if(!g.kind||!Object.hasOwn(KIND,g.kind))delete g.kind;if(hex(g.tint))g.tint=hex(g.tint);else delete g.tint});
  o.size={s:pct(n.size?.s),l:pct(n.size?.l)};o.wide=n.wide===true;
+ if(n.grid!==2)for(const k of ['s','l'])regrid(o.groups,k,Math.round((k==='s'?4:12)/o.size[k]));o.grid=2;
  if(!Object.hasOwn(ENG,o.engine))o.engine='google';
  o.shuffle=n.shuffle===true;o.icons=n.icons!==false;o.iconSrc=n.iconSrc==='google'?'google':'ddg';
  let bg=hex(n.bg),ac=hex(n.accent);
@@ -268,6 +269,14 @@ function clean(n){
  if(o.theme===OWN&&!bg)o.theme=FIRST;
  o.bg=o.theme===OWN?bg:LOOKS[o.theme][0];o.accent=ac||(o.theme===OWN?LOOKS[FIRST]:LOOKS[o.theme])[5];
  return o;
+}
+// Plätze aus dem ersten Raster (Schritte von 31 px) in Zeilen von 84 px umrechnen. Was direkt aufeinander stand, bleibt so.
+function regrid(groups,k,n){
+ const was=(g,w)=>{const r=Math.ceil(Math.max(1,g.links.length)/per(g.kind,w));return 2+(g.kind==='liste'?Math.max(2,Math.ceil(r*1.5)):g.kind==='symbole'?r*2:r*3)},out=[];
+ for(const g of groups.filter(g=>g[k]).sort((a,b)=>a[k][1]-b[k][1]||a[k][0]-b[k][0])){
+  const [x,y,w0]=g[k],w=w0||n,above=out.filter(o=>x<o.x+o.w&&o.x<x+w),on=above.filter(o=>o.end===y),low=Math.max(0,...above.map(o=>o.y+o.h));
+  const v=on.length?Math.max(low,...on.map(o=>o.y+o.h)):Math.max(low,Math.round(y*31/84));g[k]=[x,v,w0];out.push({x,w,y:v,h:tall(g.kind,g.links.length,w),end:y+was(g,w)});
+ }
 }
 function load(){
  try{raw=localStorage.getItem(KEY)}catch(e){}
@@ -368,11 +377,11 @@ const dress=g=>`grp rim${g.face?' s-'+g.face:''}${g.kind?' k-'+g.kind:''}`;
 function paint(g){if(!g.tint)return '';const [bg,,tile,ink]=colors(S.theme,S.bg);return `--gc:${g.tint};--gl:${lit(g.tint,tile,lum(ink)>lum(bg))};--go:${onto(g.tint)}`}
 
 /* ---------- Raster ---------- */
-// Handy (s) und Computer (l) merken sich Platz und Grösse getrennt. Ein Platz ist [Spalte, Schritt, Breite], Breite 0 heisst ganze Breite.
+// Handy (s) und Computer (l) merken sich Platz und Grösse getrennt. Ein Platz ist [Spalte, Zeile, Breite], Breite 0 heisst ganze Breite.
 const side=()=>innerWidth>=760?'l':'s',size=()=>S.size[side()];
-function board(){const z=size(),gap=12*z,W=$('list').clientWidth,n=Math.max(2,Math.floor((W+gap)/((side()==='l'?91.5:85)*z)+.001));return {n,z,gap,W,px:(W+gap)/n,py:31*z}}
+function board(){const z=size(),gap=12*z,W=$('list').clientWidth,n=Math.max(2,Math.floor((W+gap)/((side()==='l'?91.5:85)*z)+.001));return {n,z,gap,W,px:(W+gap)/n,py:84*z}}
 const per=(k,w)=>k==='liste'?Math.max(1,Math.floor(w/2)):k==='symbole'?Math.floor(w*1.5):w;// Links nebeneinander
-function tall(k,c,w){const r=Math.ceil(Math.max(1,c)/per(k,w));return 2+(k==='liste'?Math.max(2,Math.ceil(r*1.5)):k==='symbole'?r*2:r*3)}
+function tall(k,c,w){const r=Math.ceil(Math.max(1,c)/per(k,w));return 1+(k==='liste'||k==='symbole'?Math.ceil(r/2):r)}// in Rasterzeilen, die erste ist der Kopf
 const cross=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w,hit=(a,b)=>cross(a,b)&&a.y<b.y+b.h&&b.y<a.y+a.h,byPlace=(a,b)=>a.y-b.y||a.x-b.x;
 const usual=n=>Math.floor(n/Math.max(1,Math.floor(n/4)));// übliche Breite einer Gruppe
 // Sagt, wo jede Gruppe steht. Rein: items [{id,kind,c,x,y,w}], x===null heisst noch ohne Platz. hold geht vor, die anderen weichen aus.
@@ -401,7 +410,7 @@ function layout(hold){
  $('list').style.setProperty('--z',b.z);
  if(!drag){const s=[...view].sort(byPlace).map(v=>secOf(v.id));if(s.some((e,i)=>e!==$('list').children[i])){$('list').append(...s);if(a!==document.activeElement&&a.isConnected)a.focus({preventScroll:true})}}// Tabulator geht, wie man liest
  for(const v of view){const e=secOf(v.id),c=per(v.kind,v.w);e.style.left=v.x*b.px+'px';e.style.top=v.y*b.py+'px';e.style.width=v.w*b.px-b.gap+'px';e.style.height=v.h*b.py-b.gap+'px';e.style.setProperty('--c',c);e.classList.toggle('full',v.c>0&&v.c%c===0);e.classList.toggle('slim',v.w<3)}
- $('list').style.height=Math.max(...view.map(v=>v.y+v.h))*b.py-b.gap+(hold?.from?12*b.py:0)+'px';
+ $('list').style.height=Math.max(...view.map(v=>v.y+v.h))*b.py-b.gap+(hold?.from?5*b.py:0)+'px';
 }
 const free=()=>S.groups.some(g=>g[side()]);
 // Schreibt fest, wo die Gruppen gerade stehen
@@ -415,9 +424,7 @@ function aim(me,from,path,others,n){
   for(const b of [...others].sort(byPlace))if(hold.y>from.y&&b.y>=from.y+me.h&&cross(b,from)&&cross(b,hold)&&hold.y+me.h>=b.y+b.h/2){const u={...b,y:b.y-me.h};if(!others.some(o=>o!==b&&hit(o,u))){from.y=b.y+b.h-me.h;b.y=u.y}}
  }
  const slot=()=>{for(const b of [...others].sort(byPlace))if(cross(b,hold)&&hold.y>=b.y&&hold.y<b.y+b.h)hold.y=hold.y>b.y+b.h/2?b.y+b.h:b.y};slot();// obere Kante auf einer Gruppe: in der unteren Hälfte gleich darunter, sonst an ihre Stelle
- // Kanten der Nachbarn ziehen ein wenig an, damit Gruppen leicht bündig stehen
- const e=[0,...others.flatMap(a=>cross(a,hold)?[a.y+a.h,a.y-me.h]:[a.y,a.y+a.h-me.h])].filter(v=>v>=0&&Math.abs(v-hold.y)<=1).sort((a,b)=>Math.abs(a-hold.y)-Math.abs(b-hold.y));
- if(e.length)hold.y=e[0];return hold;
+ return hold;
 }
 // Mit den Pfeiltasten: so weit in diese Richtung, bis sich etwas ändert
 function nudge(id,dx,dy){
@@ -743,7 +750,7 @@ function dragMove(x,y){
  if(wide){const w=Math.max(2,Math.min(b.n-wide.x,Math.round((x-$('list').getBoundingClientRect().left+b.gap/2)/b.px)-wide.x));if(w!==view.find(v=>v.id===wide.id).w)flow(()=>layout({...wide,w,h:tall(wide.kind,wide.c,w)}));return}
  place(x,y);
  if(drag.matches('.grp')){
-  const o=$('list').getBoundingClientRect(),me=view.find(v=>v.id===drag.dataset.gr),X=(x-ox-o.left)/b.px,Y=Math.min((y-oy-o.top)/b.py,Math.max(0,...base.map(v=>v.y+v.h))+12),s=Math.ceil(Math.max(1,Math.abs(X-was[0]),Math.abs(Y-was[1]))),path=Array.from({length:s},(_,i)=>[was[0]+(X-was[0])*(i+1)/s,was[1]+(Y-was[1])*(i+1)/s]);was=[X,Y];
+  const o=$('list').getBoundingClientRect(),me=view.find(v=>v.id===drag.dataset.gr),X=(x-ox-o.left)/b.px,Y=Math.min((y-oy-o.top)/b.py,Math.max(0,...base.map(v=>v.y+v.h))+5),s=Math.ceil(Math.max(1,Math.abs(X-was[0]),Math.abs(Y-was[1]))),path=Array.from({length:s},(_,i)=>[was[0]+(X-was[0])*(i+1)/s,was[1]+(Y-was[1])*(i+1)/s]);was=[X,Y];
   const h=aim(me,hole,path,base,b.n),a=JSON.stringify(view.map(v=>[v.id,v.x,v.y]).sort()),z=JSON.stringify(arrange(base,b.n,h).map(v=>[v.id,v.x,v.y]).sort());if(a!==z)flow(()=>layout(h));return;
  }
  const el=document.elementFromPoint(x,y);if(!el)return;
