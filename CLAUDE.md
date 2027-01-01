@@ -70,12 +70,13 @@ Die Seite soll wie ein Teil seines eigenen Windows-Startmenüs wirken (WPF-Progr
 
 ## Seiten, Kacheln mit Inhalt, Import (gewünscht, Januar 2027)
 
-- **Seiten** (`S.pages`): Reiter über den Gruppen, erst ab zwei Seiten sichtbar. Am Handy wischen (`sw`), ganz am Rand nicht, dort gehört die Geste Android. `g.page` fehlt, solange es nur eine Seite gibt. **Alles, was das Raster betrifft, nimmt `here()`** (Gruppen dieser Seite), nicht `S.groups`. Vor Änderungen an den Seiten `settlePages()` aufrufen. Die Suche geht über alle Seiten.
+- **Seiten** (`S.pages`): Reiter über den Gruppen, erst ab zwei Seiten sichtbar. Mit dem Finger wischen (`sw`), am Handy und auf jedem Touchscreen, ganz am Rand nicht, dort gehört die Geste dem Gerät. Am Touchpad mit zwei Fingern seitwärts (`wheel`): eine Bewegung blättert eine Seite, der Schwung danach zählt nicht (`turned`, `weak`). Die Markierung (`pill()`) gleitet wie im Startmenü und folgt dem Finger. Reiter nicht bei jedem Zeichnen neu bauen, sonst gleitet sie nicht. `g.page` fehlt, solange es nur eine Seite gibt. **Alles, was das Raster betrifft, nimmt `here()`** (Gruppen dieser Seite), nicht `S.groups`. Vor Änderungen an den Seiten `settlePages()` aufrufen. Die Suche geht über alle Seiten.
 - **Einklappen** (`g.shut`): Tippen auf den Namen. `view` ist immer die offene Anordnung, `fold()` rechnet nur für die Anzeige. Beim Bearbeiten ist alles offen.
 - **Kacheln mit Inhalt** sind Gruppen mit `type` (`TYPE`): `weather`, `transit`, `note`, `todo`. Inhalt zeichnet `body()`, Höhe sagt `rowsOf()` (eine Rasterzeile sind zwei Reihen). Neue Arten: `TYPE`, `clean()`, `rowsOf()`, `body()` und `groupMenu()` ergänzen. Sie haben nie `.tiles`, darum landet dort kein gezogener Link. Wer Links meint, nimmt `lists()` oder `home()`.
 - **Daten aus dem Netz** nur über `source()` und `pullOne()`: Open-Meteo (30 Minuten gültig) und transport.opendata.ch (50 Sekunden), ohne Schlüssel. Gefragt wird nie, bevor die Person eine solche Kachel anlegt. Andere Quellen müssen fremde Webseiten zulassen (CORS). Geprüft im Januar 2027: SRF, Watson, Tagesschau, Heise, Wikipedia, ESPN, TVmaze und Frankfurter ja, NZZ, 20 Minuten, Golem und Spiegel nein. Alles von dort mit `esc()` ausgeben.
 - «wetter» oder «notiz» in der Suche geht ins Web. Kacheln hinzufügen geht dort nur mit `>`.
 - **Mehrere Links einfügen** (`bulkSheet()`, `readLinks()`): Zeilen, Lesezeichen als HTML, Firefox-Sicherung als JSON. Nur http und https, Vorhandenes wird übersprungen.
+- `overflow-x` muss bei `html` **und** `body` stehen. Sonst machen Handybrowser die Seite beim Wischen breiter und das Hintergrundbild hüpft. Das Sperren hinter Fenstern gehört darum auch zu `html`.
 - **Hintergrundbild** (`pic`, `veil()`): verkleinert auf höchstens 1,3 MB. Der Schleier darüber wird aus den hellsten und dunkelsten Stellen so gerechnet, dass Schrift mindestens Kontrast 4,5 hat. Nicht schwächer machen.
 
 ## Funktionen (alle vorhanden)

@@ -17,7 +17,8 @@
  --btn:color-mix(in srgb,var(--tile),var(--ink) 10%);--btn2:color-mix(in srgb,var(--tile),var(--ink) 17%);--red:#ff9484;
  --round:12px;--z:1;--text:"Segoe UI Variable Text","Segoe UI",Inter,system-ui,sans-serif;--disp:"Segoe UI Variable Display","Segoe UI",Inter,system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
-html{scrollbar-gutter:stable;scrollbar-color:color-mix(in srgb,var(--ink) 30%,transparent) transparent;background:var(--side)}
+/* Beide nötig: Steht overflow-x nur bei body, gilt es dem Fenster, und Handybrowser machen die Seite beim Wischen trotzdem breiter. Dann springt das Hintergrundbild. */
+html{overflow-x:hidden;scrollbar-gutter:stable;scrollbar-color:color-mix(in srgb,var(--ink) 30%,transparent) transparent;background:var(--side)}
 body{margin:0;color:var(--ink);font:15px/1.45 var(--text);overflow-x:clip;-webkit-tap-highlight-color:transparent;min-height:100vh;position:relative}
 body::before{content:"";position:fixed;inset:0 0 auto;height:100lvh;z-index:-1;background:linear-gradient(175deg,var(--top),var(--bg) 42%,var(--side))}
 h1,h2,h3{font-family:var(--disp);font-weight:600;margin:0;line-height:1.15}
@@ -135,10 +136,19 @@ main{padding-block:18px calc(80px + env(safe-area-inset-bottom))}
 .step output{width:48px;text-align:center;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
 .note{color:var(--mute);margin:8px 6px}
 /* Seiten */
-#tabs{display:flex;gap:4px;margin-bottom:12px;overflow-x:auto;scrollbar-width:none}
-#tabs button{min-height:42px;padding:0 16px;border:0;border-radius:10px;background:none;color:var(--mute);white-space:nowrap;flex:none}
-#tabs [aria-current]{background:var(--pick);color:var(--ink);font-weight:600}#tabs .over{background:var(--ac);color:var(--on)}
-.many:not(.edit) main{touch-action:pan-y pinch-zoom;min-height:75vh}
+#tabs{margin-bottom:12px;padding:4px;border-radius:14px;background:var(--well)}
+#ts{position:relative;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;border-radius:10px}#ts::-webkit-scrollbar{display:none}
+#pill{position:absolute;top:0;bottom:0;border-radius:10px;background:var(--pick);pointer-events:none}
+#tabs button{position:relative;flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 18px;border:0;border-radius:10px;background:none;color:var(--mute);white-space:nowrap;touch-action:manipulation;transition:color .2s,background .12s}
+#tabs button:focus-visible{outline-offset:-2px}
+/* Der fette Name hält den Platz frei, damit beim Wechsel nichts rückt */
+#tabs span{display:grid;text-align:center}#tabs span::after{content:attr(data-n);font-weight:600;height:0;overflow:hidden;visibility:hidden}
+#tabs [aria-current]{color:var(--ink);font-weight:600}#tabs .over{background:var(--ac);color:var(--on)}
+#tabs .g{display:none;width:13px;height:13px;margin-right:-4px}.edit #tabs [aria-current] .g{display:block}
+@media(hover:hover){#tabs button:not([aria-current],.over):hover{color:var(--ink);background:var(--hover)}}
+@media(max-width:759px){.many main{padding-top:12px}}
+@media(min-width:760px){#tabs{width:fit-content;max-width:100%}#tabs button{min-height:38px;min-width:92px;padding:0 20px}}
+.many:not(.edit){touch-action:pan-y pinch-zoom}html:has(.many){overscroll-behavior-x:none}
 /* Einklappen: nur ausserhalb des Bearbeitens. Der Pfeil ist am PC erst beim Zeigen da. */
 body:not(.edit) #list .gh{cursor:pointer}.fold .g{transition:transform .18s}.shut .fold .g{transform:rotate(-90deg)}
 @media(hover:hover){.fold{opacity:0}.grp:hover .fold,.fold:focus-visible,.shut .fold{opacity:1}}
@@ -222,7 +232,7 @@ body:not(.edit) #list .gh{cursor:pointer}.fold .g{transition:transform .18s}.shu
 </style>
 <main class="wrap">
  <div id="res" role="listbox" aria-label="Treffer" hidden></div>
- <nav id="tabs" aria-label="Seiten" hidden></nav>
+ <nav id="tabs" class="rim" aria-label="Seiten" hidden><div id="ts"><i id="pill"></i></div></nav>
  <div id="bar" hidden><button id="addG" aria-haspopup="menu"></button><div class="step" id="zs"></div><button id="bSort" aria-haspopup="menu"></button></div>
  <div id="list"></div>
 </main>
@@ -231,7 +241,7 @@ body:not(.edit) #list .gh{cursor:pointer}.fold .g{transition:transform .18s}.shu
 #dlg{position:fixed;top:0;left:0;right:0;bottom:0;height:100dvh;background:rgba(0,0,0,.55);display:none;flex-direction:column;align-items:center;z-index:9;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #dlg.on{display:flex;animation:ein .14s ease-out}
 @keyframes ein{from{opacity:0}}
-body.lock{overflow:hidden}
+html:has(.lock){overflow:hidden}
 .sheet{margin-top:auto;background:linear-gradient(175deg,color-mix(in srgb,var(--top),var(--bg) 40%),var(--bg) 55%);border:1px solid var(--line);border-bottom:0;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:22px 16px calc(20px + env(safe-area-inset-bottom));outline:none}
 @media(min-width:600px){.sheet{margin:auto;border-radius:20px;border-bottom:1px solid var(--line);padding:24px}}
 .sheet h2{font-size:22px;margin-bottom:14px}
@@ -503,10 +513,22 @@ let cur='';try{cur=sessionStorage.getItem(KEY+'-seite')||''}catch(e){}
 const pageOf=g=>g.page||S.pages[0].id,here=()=>S.groups.filter(g=>pageOf(g)===cur),lists=()=>S.groups.filter(g=>!g.type),home=()=>here().find(g=>!g.type)||lists()[0];
 // Ohne Angabe gehört eine Gruppe zur ersten Seite. Bevor sich an den Seiten etwas ändert, wird das festgeschrieben.
 const settlePages=()=>S.groups.forEach(g=>g.page=pageOf(g)),born=o=>({id:uid(),links:[],...(S.pages.length>1?{page:cur}:{}),...o});
-function strip(){const n=$('tabs');n.hidden=S.pages.length<2||!$('res').hidden;const f=n.contains(document.activeElement);n.innerHTML=S.pages.map(p=>`<button data-p="${p.id}"${p.id===cur?' aria-current="page"':''}>${esc(p.name)}</button>`).join('');const c=n.querySelector('[aria-current]');if(!n.hidden&&c)n.scrollLeft=c.offsetLeft-n.offsetLeft-60;if(f)c?.focus({preventScroll:true})}
+let tabKey='';
+function strip(){
+ const n=$('tabs'),s=$('ts'),k=JSON.stringify(S.pages),f=n.contains(document.activeElement),was=!n.hidden&&$('pill').style.left;n.hidden=S.pages.length<2||!$('res').hidden;
+ if(k!==tabKey){tabKey=k;s.querySelectorAll('button').forEach(b=>b.remove());s.insertAdjacentHTML('beforeend',S.pages.map(p=>`<button data-p="${p.id}"><span data-n="${esc(p.name)}">${esc(p.name)}</span>${gl('down')}</button>`).join(''))}
+ s.querySelectorAll('button').forEach(b=>b.dataset.p===cur?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(n.hidden)return;
+ const c=s.querySelector('[aria-current]');pill(!!was);s.scrollTo({left:c.offsetLeft-(s.clientWidth-c.offsetWidth)/2,behavior:was&&!CALM.matches?'smooth':'auto'});if(f)c.focus({preventScroll:true});
+}
+// Markierung des offenen Reiters. Sie gleitet wie im Startmenü, die vordere Kante etwas schneller. way: wie weit der Finger schon zum Nachbarn unterwegs ist, -1 bis 1
+function pill(move,way=0){
+ const s=$('ts'),p=$('pill'),all=[...s.querySelectorAll('button')],i=all.findIndex(b=>b.dataset.p===cur),o=s.getBoundingClientRect();if(!all[i]||!o.width)return;
+ const box=b=>{const q=b.getBoundingClientRect(),x=q.left-o.left+s.scrollLeft;return [x,o.width-x-q.width]},a=box(all[i]),b=box(all[i+Math.sign(way)]||all[i]),[l,r]=a.map((v,j)=>v+(b[j]-v)*Math.min(1,Math.abs(way))),fwd=l>parseFloat(p.style.left),ease='cubic-bezier(.33,1,.68,1)';
+ p.style.transition=move?`left ${fwd?300:210}ms ${ease},right ${fwd?210:300}ms ${ease}`:'none';p.style.left=l+'px';p.style.right=r+'px';
+}
 function turn(id){
  const a=S.pages.findIndex(p=>p.id===cur),b=S.pages.findIndex(p=>p.id===id);if(b<0||a===b)return;cur=id;try{sessionStorage.setItem(KEY+'-seite',id)}catch(e){}
- render();scrollTo(0,0);if(!CALM.matches)$('list').animate([{transform:`translateX(${b>a?50:-50}px)`,opacity:0},{transform:'none',opacity:1}],{duration:190,easing:'ease-out'});
+ $('list').style.transform='';render();scrollTo(0,0);if(!CALM.matches)$('list').animate([{transform:`translateX(${b>a?50:-50}px)`,opacity:0},{transform:'none',opacity:1}],{duration:230,easing:'cubic-bezier(.33,1,.68,1)'});
 }
 function pageMenuOf(p){const a=S.pages,i=a.indexOf(p),mv=d=>change(()=>{settlePages();[a[i],a[i+d]]=[a[i+d],a[i]]});return [
  ['pen','Umbenennen',()=>nameSheet('Seite umbenennen',p.name,n=>change(()=>p.name=n))],i>0&&['left','Nach links',()=>mv(-1)],i<a.length-1&&['right','Nach rechts',()=>mv(1)],['plus','Neue Seite',newPage],null,
@@ -1006,15 +1028,27 @@ addEventListener('pointerup',stop);addEventListener('pointercancel',stop);
 document.addEventListener('touchmove',e=>{if(drag)e.preventDefault()},{passive:false});
 document.addEventListener('dragstart',e=>{if(editing&&e.target.closest?.('#list'))e.preventDefault()});
 
-// Mit dem Finger zur Seite wischen blättert. Ganz am Rand gehört die Geste dem Handy.
-let sw=null,swiped=false;
+// Mit dem Finger zur Seite wischen blättert, am Handy und auf jedem Touchscreen. Ganz am Rand gehört die Geste dem Gerät.
+let sw=null,swiped=false;const next=d=>S.pages[S.pages.findIndex(p=>p.id===cur)+d],still=()=>S.pages.length<2||opened()||drag||!$('res').hidden;
+// Inhalt und Markierung gehen mit der Bewegung mit, ohne Nachbarseite nur ein wenig
+function follow(x){const n=next(x<0?1:-1);$('list').style.transform=`translateX(${x*(n?.8:.2)}px)`;pill(false,n?-x/Math.min(innerWidth,600):0)}
+function spring(){const l=$('list'),from=l.style.transform;if(!from)return;l.style.transform='';pill(true);if(!CALM.matches)l.animate([{transform:from},{transform:'none'}],{duration:180,easing:'ease-out'})}
 document.addEventListener('pointerdown',e=>{
- if(sw){swEnd(0);return}if(e.pointerType!=='touch'||editing||S.pages.length<2||opened()||!$('res').hidden||e.clientX<24||e.clientX>innerWidth-24||!e.target.closest('main')||e.target.closest('input,textarea,#tabs'))return;sw={id:e.pointerId,x:e.clientX,y:e.clientY,on:false};
+ if(sw){swEnd(0);return}if(e.pointerType!=='touch'||editing||still()||e.clientX<24||e.clientX>innerWidth-24||e.target.closest?.('input,textarea,select,#tabs'))return;sw={id:e.pointerId,x:e.clientX,y:e.clientY,on:false};
 });
-const next=d=>S.pages[S.pages.findIndex(p=>p.id===cur)+d];
-function swEnd(dx){const on=sw?.on;sw=null;if(!on)return;swiped=true;setTimeout(()=>swiped=false,350);const l=$('list'),from=l.style.transform;l.style.transform='';const p=Math.abs(dx)>60&&next(dx<0?1:-1);if(p)turn(p.id);else if(!CALM.matches&&from)l.animate([{transform:from},{transform:'none'}],{duration:180,easing:'ease-out'})}
-addEventListener('pointermove',e=>{if(!sw||e.pointerId!==sw.id)return;const x=e.clientX-sw.x,y=e.clientY-sw.y;if(!sw.on){if(Math.abs(y)>12&&Math.abs(y)>=Math.abs(x)){sw=null;return}if(Math.abs(x)<14||Math.abs(x)<Math.abs(y)*1.5)return;sw.on=true}$('list').style.transform=`translateX(${x*(next(x<0?1:-1)?.8:.2)}px)`});
+function swEnd(dx){const on=sw?.on;sw=null;if(!on)return;swiped=true;setTimeout(()=>swiped=false,350);const p=Math.abs(dx)>60&&next(dx<0?1:-1);if(p)turn(p.id);else spring()}
+addEventListener('pointermove',e=>{if(!sw||e.pointerId!==sw.id)return;const x=e.clientX-sw.x,y=e.clientY-sw.y;if(!sw.on){if(Math.abs(y)>12&&Math.abs(y)>=Math.abs(x)){sw=null;return}if(Math.abs(x)<14||Math.abs(x)<Math.abs(y)*1.5)return;sw.on=true}follow(x)});
 addEventListener('pointerup',e=>{if(sw&&e.pointerId===sw.id)swEnd(e.clientX-sw.x)});addEventListener('pointercancel',e=>{if(sw&&e.pointerId===sw.id)swEnd(0)});
+// Touchpad: zwei Finger seitwärts. Eine Bewegung blättert eine Seite. Der Schwung danach zählt nicht, bis es ruhig ist, neu angeschoben oder umgekehrt wird.
+let wx=0,wt=0,turned=0,weak=0,sign=0;
+const wheelEnd=()=>{wx=turned=0;spring()};
+document.addEventListener('wheel',e=>{
+ if(e.ctrlKey||still()||sw)return;const k=[1,16,innerWidth][e.deltaMode]||1,x=e.deltaX*k,a=Math.abs(x);if(a<=Math.abs(e.deltaY*k)||e.target.closest?.('textarea')||(e.target.closest?.('#ts')&&$('ts').scrollWidth>$('ts').clientWidth+1))return;
+ e.preventDefault();clearTimeout(wt);wt=setTimeout(wheelEnd,140);
+ if(turned){const old=Date.now()-turned>250;if(!old)weak=a;if(!old||(Math.sign(x)===sign?a<weak*2.5+12:a<6)){weak=Math.min(weak,a);return}wx=turned=0}
+ wx+=x;const p=next(Math.sign(wx));if(p&&Math.abs(wx)>=70){turned=Date.now();weak=a;sign=Math.sign(wx);wx=0;turn(p.id)}else follow(-Math.max(-160,Math.min(160,wx)));
+},{passive:false});
+{const fix=()=>{if(!$('list').style.transform)pill(false)};new ResizeObserver(fix).observe($('ts'));document.fonts?.addEventListener?.('loadingdone',fix)}
 document.addEventListener('click',e=>{if(swiped){swiped=false;e.preventDefault();e.stopPropagation()}},true);
 LIGHT.addEventListener('change',()=>{if(S.auto)show()});
 $('eng').onchange=e=>{S.engine=e.target.value;save();if(found.length)query()};
