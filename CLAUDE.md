@@ -38,7 +38,7 @@ Die Seite soll wie ein Teil seines eigenen Windows-Startmenüs wirken (WPF-Progr
 ## Daten
 
 - `localStorage`, Schlüssel **`meine-startseite-v1`**. Diesen Schlüssel nicht ändern, sonst verliert der Nutzer seine Einrichtung. Bei neuen Feldern immer mit Standardwert ergänzen (in `clean()`). `clean()` prüft alles, was aus dem Speicher oder aus eingefügtem Text kommt, und übersetzt alte Stände ohne `theme`.
-- Aufbau: `{ sample, name, theme, accent, bg, engine, icons, iconSrc, shuffle, day, grid, size, wide, groups:[{ id, name, s?, l?, face?, kind?, tint?, links:[{ id, t, u, img? }] }] }`
+- Aufbau: `{ sample, name, theme, accent, bg, engine, icons, iconSrc, shuffle, day, grid, size, wide, low, groups:[{ id, name, s?, l?, face?, kind?, tint?, links:[{ id, t, u, img? }] }] }`
   - `t` = Name, `u` = URL, `img` = eigenes Icon als Data-URL (128×128, WebP oder PNG)
 - Übertragen zwischen Browsern: ⚙ → «Kopieren» (ganzes JSON, inklusive eigener Bilder) → im anderen Browser einfügen → «Übernehmen». So überträgt der Nutzer von Firefox zu Nightly.
 
@@ -47,6 +47,7 @@ Die Seite soll wie ein Teil seines eigenen Windows-Startmenüs wirken (WPF-Progr
 - **Suche** (`hits()`, `query()`): Lostippen genügt. Gleiche Bewertung wie `Search.Score` in `src\Data.cs`: Name, Wortanfang, Anfangsbuchstaben, Tippfehler. Dazu Rechnen (`sum()`), Adressen, `wiki Bern` oder `reddit …` und Befehle mit `>` (`verbs()`).
   - Bewusst anders als im Startmenü: Nur klare Treffer (ab `STRONG`) stehen vor der Websuche. Bei Vermutungen («Meintest du») sucht Enter weiter im Web, sonst öffnet sich beim Googeln ungewollt ein Link.
 - **Menü** bei Rechtsklick und am Handy bei langem Drücken: für Kachel, Gruppe und leere Fläche (`linkMenu`, `groupMenu`, `pageMenu`). Mit Umschalttaste kommt das Menü des Browsers. Beim Bearbeiten heisst langes Drücken verschieben.
+- **Suchleiste unten** (`S.low`, Standard aus, nur unter 760 px): fest am unteren Rand, scrollt nicht mit, Treffer direkt darüber (`.low`). Die Tastatur verkleinert die Seite (`interactive-widget`), sonst hebt `keys()` die Leiste mit `--kb` an. Was unten am Rand steht (Meldung, Abstand, Scrollen beim Ziehen), muss auf `--foot` Rücksicht nehmen.
 - **Tasten:** Pfeile, Enter, Strg+Enter (neuer Tab), F2, Entf, Strg+Z, Strg+V mit einer Adresse. Esc schliesst immer das Oberste (`shut()`).
 - **Zurück-Taste am Handy** schliesst Menü, Fenster oder Bearbeiten (`layers()`). Ein Verlaufseintrag gilt für alles Offene zusammen. `history.back()` braucht etwas Zeit, darum `skip` nicht entfernen.
 - **Ziehen:** Kacheln, Gruppen (am Griff) und die Breite einer Gruppe (am rechten Rand), ausserdem Links von aussen auf eine Gruppe.

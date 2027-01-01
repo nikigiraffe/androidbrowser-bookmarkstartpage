@@ -165,6 +165,16 @@ main{padding-block:18px calc(80px + env(safe-area-inset-bottom))}
 .opt input:checked{background:var(--ac)!important}.opt input:checked::after{transform:translateX(20px);background:var(--on)}
 .keys{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13.5px;color:var(--mute);margin:0}.keys dt{color:var(--ink)}.keys dd{margin:0}
 @media(pointer:coarse){.pc{display:none}}
+/* «Suche unten», nur am Handy: Leiste fest am unteren Rand, Treffer direkt darüber. --kb ist die Tastatur, falls der Browser die Seite dafür nicht selbst verkleinert. */
+@media(max-width:759.98px){
+.low{--foot:calc(66px + env(safe-area-inset-bottom))}
+.low::after{content:"";position:fixed;left:0;right:0;bottom:var(--kb,0px);height:var(--foot);background:var(--side);border-top:1px solid var(--line);z-index:7}
+.low form#s{position:fixed;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom) + var(--kb,0px));z-index:8}
+.low main{padding-bottom:calc(var(--foot) + 30px)}
+.low #res{position:fixed;inset:0 0 calc(var(--foot) + var(--kb,0px));z-index:6;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;padding:calc(16px + env(safe-area-inset-top)) 12px 10px}
+.low #res>*{flex:none}.low #res>:first-child{margin-top:auto}
+.low #toast{bottom:calc(var(--foot) + var(--kb,0px) + 12px)}
+}
 </style>
 <main class="wrap">
  <div id="res" role="listbox" aria-label="Treffer" hidden></div>
@@ -239,7 +249,7 @@ const FACE={'':'Glas',ton:'Getönt',voll:'Farbig',kopf:'Kopfzeile',strich:'Strei
 const TINTED=['ton','voll','kopf','strich','rahmen'];
 const uid=()=>Math.random().toString(36).slice(2,9);
 const L=(t,u)=>({id:uid(),t,u});
-const fresh=()=>({sample:true,name:'',theme:FIRST,accent:LOOKS[FIRST][5],bg:LOOKS[FIRST][0],engine:'google',icons:true,iconSrc:'ddg',shuffle:false,grid:2,size:{s:1,l:1},wide:false,groups:[
+const fresh=()=>({sample:true,name:'',theme:FIRST,accent:LOOKS[FIRST][5],bg:LOOKS[FIRST][0],engine:'google',icons:true,iconSrc:'ddg',shuffle:false,grid:2,size:{s:1,l:1},wide:false,low:false,groups:[
  {id:uid(),name:'Alltag',links:[L('SBB','https://www.sbb.ch'),L('MeteoSchweiz','https://www.meteoschweiz.admin.ch'),L('SRF News','https://www.srf.ch/news'),L('Gmail','https://mail.google.com'),L('Kalender','https://calendar.google.com')]},
  {id:uid(),name:'Archiv & Recherche',links:[L('Transkribus','https://app.transkribus.org'),L('e-manuscripta','https://www.e-manuscripta.ch'),L('Archives Portal','https://www.archivesportaleurope.net'),L('Wikipedia','https://de.wikipedia.org')]},
  {id:uid(),name:'Freizeit',links:[L('YouTube','https://www.youtube.com'),L('Minecraft Wiki','https://minecraft.wiki'),L('Claude','https://claude.ai')]}]});
@@ -258,7 +268,7 @@ function clean(n){
   const k={...l,id:id(l.id),u:l.u.trim(),t:String(l.t??'').trim()||host(l.u)||l.u.trim()};if(!(typeof l.img==='string'&&/^data:image\//i.test(l.img)))delete k.img;return k})}));
  const spot=p=>Array.isArray(p)&&p.length===3&&p.every(v=>Number.isInteger(v)&&v>=0&&v<5000),pct=v=>v>=.7&&v<=1.4?Math.round(v*10)/10:1;
  o.groups.forEach(g=>{for(const k of ['s','l'])if(!spot(g[k]))delete g[k];if(!g.face||!Object.hasOwn(FACE,g.face))delete g.face;if(!g.kind||!Object.hasOwn(KIND,g.kind))delete g.kind;if(hex(g.tint))g.tint=hex(g.tint);else delete g.tint});
- o.size={s:pct(n.size?.s),l:pct(n.size?.l)};o.wide=n.wide===true;
+ o.size={s:pct(n.size?.s),l:pct(n.size?.l)};o.wide=n.wide===true;o.low=n.low===true;
  if(n.grid!==2)for(const k of ['s','l'])regrid(o.groups,k,Math.round((k==='s'?4:12)/o.size[k]));o.grid=2;
  if(!Object.hasOwn(ENG,o.engine))o.engine='google';
  o.shuffle=n.shuffle===true;o.icons=n.icons!==false;o.iconSrc=n.iconSrc==='google'?'google':'ddg';
@@ -338,7 +348,7 @@ function applyLook(){
  for(const k in v)r.setProperty('--'+k,v[k]);
  r.colorScheme=dark?'dark':'light';
  document.querySelector('meta[name=theme-color]').content=top;
- $('eng').value=S.engine;document.body.classList.toggle('wide',S.wide);
+ $('eng').value=S.engine;document.body.classList.toggle('wide',S.wide);document.body.classList.toggle('low',S.low);
 }
 function tick(){
  const d=new Date();
@@ -575,6 +585,7 @@ function setSheet(){
  <label class="own" id="ob" style="margin-top:12px"><span class="sw"><input id="sb" type="color"></span>Eigener Hintergrund</label>
  <label class="opt"><span>Jeden Tag ein anderes<small>Wechselt beim ersten Öffnen am Tag durch die sieben Farbschemata.</small></span><input id="sd" type="checkbox" role="switch"></label>
  <h3>Akzentfarbe</h3><div class="sw">${COL.map(c=>`<button style="background:${c}" data-c="${c}" aria-label="Akzentfarbe ${c}"></button>`).join('')}<label class="own"><input id="sc" type="color">Eigene</label></div>
+ <div id="lb"><h3>Suche</h3><label class="opt"><span>Suchleiste unten<small>Steht fest am unteren Rand, gut für den Daumen. Die Treffer erscheinen direkt darüber.</small></span><input id="sl" type="checkbox" role="switch"></label></div>
  <h3>Gruppen</h3><div class="set"><span>Grösse<small>Kleiner heisst, mehr passt auf den Bildschirm. Handy und Computer haben je eine eigene Grösse.</small></span><div class="step"></div></div>
  <label class="opt" id="wb"><span>Ganze Breite nutzen<small>Auf breiten Bildschirmen reicht das Raster bis an den Rand.</small></span><input id="sw" type="checkbox" role="switch"></label>
  <h3>Symbole der Webseiten</h3><div class="seg"><button data-i="google">Google</button><button data-i="ddg">DuckDuckGo</button><button data-i="">Buchstaben</button></div>
@@ -587,12 +598,12 @@ function setSheet(){
  <div class="row end"><button class="btn del" id="rs">${gl('restart')}Zurücksetzen</button><button class="btn pri" data-x>Fertig</button></div>`,()=>{
   const all=s=>$('sh').querySelectorAll(s),on=(b,v)=>b.setAttribute('aria-pressed',v);let text='';
   const sync=()=>{all('[data-t]').forEach(b=>{b.innerHTML=mini(b.dataset.t);on(b,b.dataset.t===S.theme)});all('[data-c]').forEach(b=>on(b,b.dataset.c===S.accent));all('[data-i]').forEach(b=>on(b,b.dataset.i===(S.icons?S.iconSrc:'')));
-   $('ob').hidden=S.theme!==OWN;$('sd').checked=S.shuffle;$('sw').checked=S.wide;$('sb').value=S.bg;$('sc').value=S.accent;if($('sj').value===text)$('sj').value=text=JSON.stringify(S);$('cp').lastChild.textContent='Kopieren'};// eingefügten Text nicht überschreiben
+   $('ob').hidden=S.theme!==OWN;$('sd').checked=S.shuffle;$('sw').checked=S.wide;$('sl').checked=S.low;$('sb').value=S.bg;$('sc').value=S.accent;if($('sj').value===text)$('sj').value=text=JSON.stringify(S);$('cp').lastChild.textContent='Kopieren'};// eingefügten Text nicht überschreiben
   const set=o=>{change(()=>Object.assign(S,o));sync()};
   all('[data-t]').forEach(b=>b.onclick=()=>{const n=b.dataset.t;set(n===OWN?{theme:OWN}:{theme:n,bg:LOOKS[n][0],accent:LOOKS[n][5]})});
   all('[data-c]').forEach(b=>b.onclick=()=>set({accent:b.dataset.c}));
   all('[data-i]').forEach(b=>b.onclick=()=>set(b.dataset.i?{icons:true,iconSrc:b.dataset.i}:{icons:false}));
-  stepper();$('wb').hidden=side()==='s';$('sw').onchange=e=>set({wide:e.target.checked});
+  stepper();$('wb').hidden=side()==='s';$('lb').hidden=side()!=='s';$('sl').onchange=e=>set({low:e.target.checked});$('sw').onchange=e=>set({wide:e.target.checked});
   $('sd').onchange=e=>set({shuffle:e.target.checked,day:today()});
   // Beim Ziehen im Farbwähler nur die Farben zeigen, gespeichert wird am Schluss
   $('sb').oninput=e=>{S.bg=e.target.value;applyLook()};$('sb').onchange=e=>set({bg:e.target.value});
@@ -634,7 +645,7 @@ function sum(t){
 }
 const ask=(k,t)=>({g:'Web',gl:'search',web:true,name:`«${t}» mit ${ENG[k][0]} suchen`,url:ENG[k][1]+encodeURIComponent(t)});
 const WITH={google:'google',ddg:'ddg',duckduckgo:'ddg',reddit:'reddit',wiki:'wiki',wikipedia:'wiki'};
-const verbs=()=>[['plus','Link hinzufügen','neuer link|new link|add link',()=>linkSheet(S.groups[0]?.id)],['plus','Gruppe hinzufügen','neue gruppe|new group|add group',()=>groupSheet()],[editing?'check':'pen',editing?'Bearbeiten beenden':'Startseite bearbeiten','bearbeiten|edit|verschieben|anordnen',()=>edit(!editing)],['gear','Einstellungen','settings|optionen|tasten',()=>setSheet()],size()<1.4&&['plus','Gruppen grösser','grösse|size|zoom',()=>resize(.1)],size()>.7&&['minus','Gruppen kleiner','grösse|size|zoom',()=>resize(-.1)],free()&&['up','Lücken schliessen','aufräumen|ordnen',closeGaps],free()&&['sort','Gruppen automatisch ordnen','ordnen|zurücksetzen',autoOrder],['download','Sicherung speichern','sichern|backup|export',backup],
+const verbs=()=>[['plus','Link hinzufügen','neuer link|new link|add link',()=>linkSheet(S.groups[0]?.id)],['plus','Gruppe hinzufügen','neue gruppe|new group|add group',()=>groupSheet()],[editing?'check':'pen',editing?'Bearbeiten beenden':'Startseite bearbeiten','bearbeiten|edit|verschieben|anordnen',()=>edit(!editing)],['gear','Einstellungen','settings|optionen|tasten',()=>setSheet()],side()==='s'&&[S.low?'up':'down',S.low?'Suchleiste nach oben':'Suchleiste nach unten','suche unten|suche oben',()=>change(()=>S.low=!S.low)],size()<1.4&&['plus','Gruppen grösser','grösse|size|zoom',()=>resize(.1)],size()>.7&&['minus','Gruppen kleiner','grösse|size|zoom',()=>resize(-.1)],free()&&['up','Lücken schliessen','aufräumen|ordnen',closeGaps],free()&&['sort','Gruppen automatisch ordnen','ordnen|zurücksetzen',autoOrder],['download','Sicherung speichern','sichern|backup|export',backup],
  ['palette','Zufälliges Farbschema','farbe wechseln|random theme',()=>change(mixLook,'Farbschema gewechselt')],...Object.keys(LOOKS).filter(n=>n!==S.theme).map(n=>['palette','Farbschema: '+n,`farbschema ${n}|schema ${n}|theme ${n}`,()=>change(()=>Object.assign(S,{theme:n,bg:LOOKS[n][0],accent:LOOKS[n][5]}),'Farbschema gewechselt')])].filter(Boolean).map(v=>({g:'Befehle',gl:v[0],name:v[1],words:v[2],run:v[3]}));
 const fit=(v,q)=>Math.max(score(norm(v.name),q),...v.words.split('|').map(w=>score(norm(w),q)));
 const STRONG=72;
@@ -652,10 +663,14 @@ function hits(text){
  // Nur ein klarer Treffer steht vor der Websuche. Bei Vermutungen soll Enter weiter im Web suchen.
  return [...top,...(good?own:[]),...cmd,ask(S.engine,t),...(good?[]:own),...guess];
 }
-let found=[],sel=0,asked='';
+let found=[],sel=0,asked='',keepY=0;
+const low=()=>S.low&&side()==='s';
+// Tastatur am Handy: meist wird die Seite kleiner (interactive-widget), sonst rückt die Leiste unten von Hand darüber
+function keys(){const v=window.visualViewport,h=v&&v.scale<1.05?Math.round(innerHeight-v.height-v.offsetTop):0;document.documentElement.style.setProperty('--kb',(low()&&h>80?h:0)+'px')}
+if(window.visualViewport)for(const n of ['resize','scroll'])visualViewport.addEventListener(n,keys);
 function query(){
  const t=$('q').value,on=!!t.trim();asked=t;found=hits(t);sel=0;$('clr').hidden=!t;$('q').setAttribute('aria-expanded',on);
- if(on&&$('res').hidden)scrollTo(0,0);const was=$('res').hidden;$('res').hidden=!on;$('list').hidden=on;$('bar').hidden=on||!editing;if(!on){$('res').innerHTML='';$('q').removeAttribute('aria-activedescendant');if(!was)layout();return}
+ if(on&&$('res').hidden){keepY=scrollY;scrollTo(0,0)}const was=$('res').hidden;$('res').hidden=!on;$('list').hidden=on;$('bar').hidden=on||!editing;if(!on){$('res').innerHTML='';$('q').removeAttribute('aria-activedescendant');if(!was){layout();if(low())scrollTo(0,keepY)}return}
  let g='';fill($('res'),found.map((h,i)=>{const s=h.g===g?'':`<h3>${esc(g=h.g)}</h3>`,a=`class="hit${h.web?' web':''}" id="h${i}" role="option" tabindex="-1" data-i="${i}"${h.l?` data-g="${h.gid}" data-l="${h.id}"`:''}`,b=`${h.l?icon(h.l):gl(h.gl)}<div class="w"><b>${esc(h.name)}</b>${h.sub?`<small>${esc(h.sub)}</small>`:''}</div>`;return s+(h.url?`<a ${a} draggable="false" href="${esc(h.url)}">${b}</a>`:`<button ${a}>${b}</button>`)}).join('')||'<h3>Nichts gefunden</h3>');mark();
 }
 function mark(){$('res').querySelectorAll('.hit').forEach((e,i)=>{e.setAttribute('aria-selected',i===sel);if(i===sel){$('q').setAttribute('aria-activedescendant',e.id);e.scrollIntoView({block:'nearest'})}})}
@@ -741,7 +756,7 @@ function startDrag(t){
 }
 // Läuft bei jedem Bild: rollt am Rand weiter und neigt das gezogene Teil leicht in Fahrtrichtung
 function rollOn(){
- if(!drag)return;const d=ly<70?-9:ly>innerHeight-70?9:0;if(d){scrollBy(0,d);dragMove(lx,ly)}
+ if(!drag)return;const d=ly<70?-9:ly>innerHeight-(low()?125:70)?9:0;if(d){scrollBy(0,d);dragMove(lx,ly)}
  tilt+=(Math.max(-3,Math.min(3,(lx-px)*.35))-tilt)*.18;px=lx;if(!CALM.matches)place(lx,ly);roll=requestAnimationFrame(rollOn);
 }
 function place(x,y){ghost.style.transform=`translate(${x-ox}px,${y-oy}px) rotate(${drag.matches('.grp')?tilt*.3:tilt}deg)`}
