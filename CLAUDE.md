@@ -29,6 +29,7 @@ Die Seite soll wie ein Teil seines eigenen Windows-Startmenüs wirken (WPF-Progr
 - Schrift: Segoe UI Variable unter Windows, sonst Inter.
 - Kopfbereich: grosse Uhr, darunter das Datum (**ohne Begrüssung**, ausdrücklich so gewünscht), rechts Stift (beim Bearbeiten ein Haken auf Akzentfarbe) und Zahnrad. Ab 760 px steht die Suche daneben.
 - Suchfeld mit Auswahl der Suchmaschine. **Nur Google (Standard), DuckDuckGo, Reddit, Wikipedia**, in dieser Reihenfolge.
+- «Hell und dunkel wie das Gerät» (`S.auto`): `shade()` rechnet zum gewählten Schema die helle Fassung. Farben immer über `shade()` holen, `colors()` liefert nur das Schema selbst.
 - Gruppen stehen frei auf einem Raster, siehe «Raster». Ohne eigene Anordnung: am Handy eine Spalte, am PC mehrere, jede Gruppe kommt in die gerade kürzeste.
 - Kacheln: Icon 30 px auf neutraler Fläche 46 px. Ohne Icon der Anfangsbuchstabe auf einem gedämpften Farbton aus dem Host (`hue()`).
 - Beim Bearbeiten wie Ansicht 2 im Startmenü: Kachel mit Rand, Stift links oben, × rechts oben, gestrichelte Flächen zum Hinzufügen. Der Gruppenname ist dann direkt ein Eingabefeld, links davon der Griff, rechts «…» mit dem Menü. Am rechten Rand der Gruppe zieht man die Breite.
@@ -38,8 +39,9 @@ Die Seite soll wie ein Teil seines eigenen Windows-Startmenüs wirken (WPF-Progr
 ## Daten
 
 - `localStorage`, Schlüssel **`meine-startseite-v1`**. Diesen Schlüssel nicht ändern, sonst verliert der Nutzer seine Einrichtung. Bei neuen Feldern immer mit Standardwert ergänzen (in `clean()`). `clean()` prüft alles, was aus dem Speicher oder aus eingefügtem Text kommt, und übersetzt alte Stände ohne `theme`.
-- Aufbau: `{ sample, name, theme, accent, bg, engine, icons, iconSrc, shuffle, day, grid, size, wide, low, groups:[{ id, name, s?, l?, face?, kind?, tint?, links:[{ id, t, u, img? }] }] }`
+- Aufbau: `{ sample, name, theme, accent, bg, engine, icons, iconSrc, shuffle, day, grid, size, wide, low, auto, pages:[{ id, name }], groups:[{ id, name, page?, shut?, type?, s?, l?, face?, kind?, tint?, links:[{ id, t, u, img? }] }] }`
   - `t` = Name, `u` = URL, `img` = eigenes Icon als Data-URL (128×128, WebP oder PNG)
+- Eigene Schlüssel, alle nicht in der Sicherung: `…-oft` (Zähler), `…-bild` (Hintergrundbild), `…-netz` (letzte Antworten von Wetter und Abfahrten). Welche Seite offen ist, steht im `sessionStorage`.
 - Übertragen zwischen Browsern: ⚙ → «Kopieren» (ganzes JSON, inklusive eigener Bilder) → im anderen Browser einfügen → «Übernehmen». So überträgt der Nutzer von Firefox zu Nightly.
 
 ## Bedienung: wie im Startmenü (gewünscht, Januar 2027)
@@ -65,6 +67,16 @@ Die Seite soll wie ein Teil seines eigenen Windows-Startmenüs wirken (WPF-Progr
 - **Grösse** `S.size` `{s,l}` von 0.7 bis 1.4, als `--z` auf `#list`. Alle Masse in Gruppen mit `calc(… * var(--z))` angeben, Schrift mit `--f` (schrumpft weniger). `S.wide`: Raster bis an den Rand.
 - **Designs je Gruppe:** `g.face` (Fläche, `FACE`, CSS `s-…`), `g.kind` (Art der Links, `KIND`, CSS `k-…`) und `g.tint` (Farbe, sonst Akzent). Leer heisst Standard, dann fehlt das Feld. Die Vorschau im Fenster ist die echte Gruppe im Kleinen.
 - «Ordnen» hat zwei Wege: Lücken schliessen oder wieder automatisch ordnen.
+
+## Seiten, Kacheln mit Inhalt, Import (gewünscht, Januar 2027)
+
+- **Seiten** (`S.pages`): Reiter über den Gruppen, erst ab zwei Seiten sichtbar. Am Handy wischen (`sw`), ganz am Rand nicht, dort gehört die Geste Android. `g.page` fehlt, solange es nur eine Seite gibt. **Alles, was das Raster betrifft, nimmt `here()`** (Gruppen dieser Seite), nicht `S.groups`. Vor Änderungen an den Seiten `settlePages()` aufrufen. Die Suche geht über alle Seiten.
+- **Einklappen** (`g.shut`): Tippen auf den Namen. `view` ist immer die offene Anordnung, `fold()` rechnet nur für die Anzeige. Beim Bearbeiten ist alles offen.
+- **Kacheln mit Inhalt** sind Gruppen mit `type` (`TYPE`): `weather`, `transit`, `note`, `todo`. Inhalt zeichnet `body()`, Höhe sagt `rowsOf()` (eine Rasterzeile sind zwei Reihen). Neue Arten: `TYPE`, `clean()`, `rowsOf()`, `body()` und `groupMenu()` ergänzen. Sie haben nie `.tiles`, darum landet dort kein gezogener Link. Wer Links meint, nimmt `lists()` oder `home()`.
+- **Daten aus dem Netz** nur über `source()` und `pullOne()`: Open-Meteo (30 Minuten gültig) und transport.opendata.ch (50 Sekunden), ohne Schlüssel. Gefragt wird nie, bevor die Person eine solche Kachel anlegt. Andere Quellen müssen fremde Webseiten zulassen (CORS). Geprüft im Januar 2027: SRF, Watson, Tagesschau, Heise, Wikipedia, ESPN, TVmaze und Frankfurter ja, NZZ, 20 Minuten, Golem und Spiegel nein. Alles von dort mit `esc()` ausgeben.
+- «wetter» oder «notiz» in der Suche geht ins Web. Kacheln hinzufügen geht dort nur mit `>`.
+- **Mehrere Links einfügen** (`bulkSheet()`, `readLinks()`): Zeilen, Lesezeichen als HTML, Firefox-Sicherung als JSON. Nur http und https, Vorhandenes wird übersprungen.
+- **Hintergrundbild** (`pic`, `veil()`): verkleinert auf höchstens 1,3 MB. Der Schleier darüber wird aus den hellsten und dunkelsten Stellen so gerechnet, dass Schrift mindestens Kontrast 4,5 hat. Nicht schwächer machen.
 
 ## Funktionen (alle vorhanden)
 
