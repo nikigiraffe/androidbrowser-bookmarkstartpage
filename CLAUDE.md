@@ -29,16 +29,16 @@ Die Seite soll wie ein Teil seines eigenen Windows-Startmenüs wirken (WPF-Progr
 - Schrift: Segoe UI Variable unter Windows, sonst Inter.
 - Kopfbereich: grosse Uhr, darunter das Datum (**ohne Begrüssung**, ausdrücklich so gewünscht), rechts Stift (beim Bearbeiten ein Haken auf Akzentfarbe) und Zahnrad. Ab 760 px steht die Suche daneben.
 - Suchfeld mit Auswahl der Suchmaschine. **Nur Google (Standard), DuckDuckGo, Reddit, Wikipedia**, in dieser Reihenfolge.
-- Gruppen als Karten: eine Spalte, ab 760 px zwei, ab 1100 px drei. Jede Gruppe kommt in die gerade kürzeste Spalte.
+- Gruppen stehen frei auf einem Raster, siehe «Raster». Ohne eigene Anordnung: am Handy eine Spalte, am PC mehrere, jede Gruppe kommt in die gerade kürzeste.
 - Kacheln: Icon 30 px auf neutraler Fläche 46 px. Ohne Icon der Anfangsbuchstabe auf einem gedämpften Farbton aus dem Host (`hue()`).
-- Beim Bearbeiten wie Ansicht 2 im Startmenü: Kachel mit Rand, Stift links oben, × rechts oben, gestrichelte Flächen zum Hinzufügen. Der Gruppenname ist dann direkt ein Eingabefeld, links davon der Griff, rechts ×.
+- Beim Bearbeiten wie Ansicht 2 im Startmenü: Kachel mit Rand, Stift links oben, × rechts oben, gestrichelte Flächen zum Hinzufügen. Der Gruppenname ist dann direkt ein Eingabefeld, links davon der Griff, rechts «…» mit dem Menü. Am rechten Rand der Gruppe zieht man die Breite.
 - Menüs haben Symbole. Was den Platz wechselt, federt (`glide()`, `settle()`), ausser Windows oder Android verlangen weniger Bewegung.
 - In Fenstern stehen die Knöpfe unten rechts, erst «Abbrechen», dann «Speichern», «Löschen» links.
 
 ## Daten
 
 - `localStorage`, Schlüssel **`meine-startseite-v1`**. Diesen Schlüssel nicht ändern, sonst verliert der Nutzer seine Einrichtung. Bei neuen Feldern immer mit Standardwert ergänzen (in `clean()`). `clean()` prüft alles, was aus dem Speicher oder aus eingefügtem Text kommt, und übersetzt alte Stände ohne `theme`.
-- Aufbau: `{ sample, name, theme, accent, bg, engine, icons, iconSrc, shuffle, day, groups:[{ id, name, links:[{ id, t, u, img? }] }] }`
+- Aufbau: `{ sample, name, theme, accent, bg, engine, icons, iconSrc, shuffle, day, size, wide, groups:[{ id, name, s?, l?, face?, kind?, tint?, links:[{ id, t, u, img? }] }] }`
   - `t` = Name, `u` = URL, `img` = eigenes Icon als Data-URL (128×128, WebP oder PNG)
 - Übertragen zwischen Browsern: ⚙ → «Kopieren» (ganzes JSON, inklusive eigener Bilder) → im anderen Browser einfügen → «Übernehmen». So überträgt der Nutzer von Firefox zu Nightly.
 
@@ -49,9 +49,20 @@ Die Seite soll wie ein Teil seines eigenen Windows-Startmenüs wirken (WPF-Progr
 - **Menü** bei Rechtsklick und am Handy bei langem Drücken: für Kachel, Gruppe und leere Fläche (`linkMenu`, `groupMenu`, `pageMenu`). Mit Umschalttaste kommt das Menü des Browsers. Beim Bearbeiten heisst langes Drücken verschieben.
 - **Tasten:** Pfeile, Enter, Strg+Enter (neuer Tab), F2, Entf, Strg+Z, Strg+V mit einer Adresse. Esc schliesst immer das Oberste (`shut()`).
 - **Zurück-Taste am Handy** schliesst Menü, Fenster oder Bearbeiten (`layers()`). Ein Verlaufseintrag gilt für alles Offene zusammen. `history.back()` braucht etwas Zeit, darum `skip` nicht entfernen.
-- **Ziehen:** Kacheln und Gruppen, ausserdem Links von aussen auf eine Gruppe.
+- **Ziehen:** Kacheln, Gruppen (am Griff) und die Breite einer Gruppe (am rechten Rand), ausserdem Links von aussen auf eine Gruppe.
 - **Jeden Tag ein anderes Farbschema** (`S.shuffle`, `S.day`, `daily()`), Standard aus.
 - Wie oft ein Link geöffnet wurde, steht unter `meine-startseite-v1-oft`, nur in diesem Browser und nicht in der Sicherung. Es ordnet nur die Treffer.
+
+## Raster, Grösse und Designs (gewünscht, Januar 2027)
+
+- **Frei platzieren:** Leere Flächen sind erlaubt und bleiben. Eine Spalte ist eine Kachel breit, ein Schritt nach unten 31 px (mal Grösse). Kopf und Ränder einer Gruppe sind 2 Schritte, eine Kachelreihe 3, darum passen Gruppen nebeneinander immer bündig (`tall()`, `per()`).
+- **Platz:** `g.s` (Handy, unter 760 px) und `g.l` (PC), je `[Spalte, Schritt, Breite]`, Breite 0 heisst ganze Breite. Fehlt das Feld bei allen, ordnet die Seite selbst. Gespeichert wird erst beim Verschieben (`pin()`), dann für alle Gruppen dieser Bildschirmart.
+- `arrange()` und `aim()` sind rein (rechnen nur, zeichnen nichts) und so prüfbar. Nichts darf sich je überlappen. Wird eine Gruppe höher, weicht die untere nur in der Anzeige aus, ihr gespeicherter Platz bleibt.
+- Beim Ziehen: nach unten rücken die Gruppen im Weg in die entstandene Lücke hinauf, nebeneinander tauschen sie, sonst weichen sie nach unten aus. Kanten im Abstand von einem Schritt ziehen an.
+- **Ansehen und Bearbeiten müssen gleich hoch sein**, sonst stimmt die Anordnung nachher nicht. Darum erscheint die gestrichelte Fläche «Link» nur, wenn in der letzten Reihe Platz ist, sonst steht oben ein +.
+- **Grösse** `S.size` `{s,l}` von 0.7 bis 1.4, als `--z` auf `#list`. Alle Masse in Gruppen mit `calc(… * var(--z))` angeben, Schrift mit `--f` (schrumpft weniger). `S.wide`: Raster bis an den Rand.
+- **Designs je Gruppe:** `g.face` (Fläche, `FACE`, CSS `s-…`), `g.kind` (Art der Links, `KIND`, CSS `k-…`) und `g.tint` (Farbe, sonst Akzent). Leer heisst Standard, dann fehlt das Feld. Die Vorschau im Fenster ist die echte Gruppe im Kleinen.
+- «Ordnen» hat zwei Wege: Lücken schliessen oder wieder automatisch ordnen.
 
 ## Funktionen (alle vorhanden)
 
