@@ -58,7 +58,7 @@ form#s>.g{margin-left:15px}
 .eng .g{position:absolute;right:12px;width:14px;height:14px;pointer-events:none}
 #eng{appearance:none;height:44px;border:0;border-radius:10px;background:none;padding:0 34px 0 14px;font-size:14px;color:var(--mute)}
 @media(hover:hover){.hbtn button:not([aria-pressed=true]):hover{background:var(--hover)}#eng:hover{color:var(--ink)}}
-@media(min-width:760px){header{grid-template-columns:1fr minmax(0,480px) auto;align-items:center;padding-top:36px;gap:16px}form#s{grid-column:auto;grid-row:1;grid-column-start:2;height:46px}.hbtn{grid-column:3;grid-row:1}}
+@media(min-width:760px){header{grid-template-columns:1fr minmax(0,min(480px,46vw)) auto;align-items:center;padding-top:36px;gap:16px}form#s{grid-column:auto;grid-row:1;grid-column-start:2;height:46px}.hbtn{grid-column:3;grid-row:1}}
 </style>
 <header class="wrap">
  <div class="now"><h1 id="time"></h1><div id="greet"></div></div>
@@ -323,8 +323,8 @@ function clean(n){
  const o={...fresh(),...n};
  o.groups=n.groups.filter(g=>g&&typeof g==='object').map(g=>({...g,id:id(g.id),name:String(g.name??'').trim()||'Gruppe',links:(Array.isArray(g.links)?g.links:[]).filter(l=>l&&typeof l.u==='string'&&l.u.trim()).map(l=>{
   const k={...l,id:id(l.id),u:l.u.trim(),t:String(l.t??'').trim()||host(l.u)||l.u.trim()};if(!(typeof l.img==='string'&&/^data:image\//i.test(l.img)))delete k.img;return k})}));
- const spot=p=>Array.isArray(p)&&p.length===3&&p.every(v=>Number.isInteger(v)&&v>=0&&v<5000),pct=v=>v>=.7&&v<=1.4?Math.round(v*10)/10:1;
- o.groups.forEach(g=>{for(const k of ['s','l'])if(!spot(g[k]))delete g[k];if(!g.face||!Object.hasOwn(FACE,g.face))delete g.face;if(!g.kind||!Object.hasOwn(KIND,g.kind))delete g.kind;if(hex(g.tint))g.tint=hex(g.tint);else delete g.tint});
+ const spot=(p,c=3)=>Array.isArray(p)&&p.length===c&&p.every(v=>Number.isInteger(v)&&v>=0&&v<5000),pct=v=>v>=.7&&v<=1.4?Math.round(v*10)/10:1;
+ o.groups.forEach(g=>{for(const k of ['s','l']){if(!spot(g[k]))delete g[k];if(!spot(g[k+'m'],4))delete g[k+'m']}if(!g.face||!Object.hasOwn(FACE,g.face))delete g.face;if(!g.kind||!Object.hasOwn(KIND,g.kind))delete g.kind;if(hex(g.tint))g.tint=hex(g.tint);else delete g.tint});
  o.size={s:pct(n.size?.s),l:pct(n.size?.l)};o.wide=n.wide===true;o.low=n.low===true;o.auto=n.auto===true;
  o.pages=(Array.isArray(n.pages)?n.pages:[]).filter(p=>p&&typeof p==='object').slice(0,20).map(p=>({id:id(p.id),name:String(p.name??'').trim()||'Seite'}));if(!o.pages.length)o.pages=[{id:'start',name:'Start'}];
  o.groups.forEach(g=>{const int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b,drop=(k,ok)=>{if(!ok)delete g[k]};
@@ -477,6 +477,7 @@ const cross=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w,hit=(a,b)=>cross(a,b)&&a.y<b.y+b.h&&
 const usual=n=>Math.floor(n/Math.max(1,Math.floor(n/4)));// übliche Breite einer Gruppe
 // Sagt, wo jede Gruppe steht. Rein: items [{id,kind,c,x,y,w}], x===null heisst noch ohne Platz. hold geht vor, die anderen weichen aus.
 function arrange(items,n,hold){
+ if(!hold&&!fits(items,n))return refit(items,n);
  const size=(a,w)=>({...a,w,h:tall(a.kind,a.c,w)}),set=items.filter(a=>a.x!==null&&a.id!==hold?.id).map(a=>{const b=size(a,a.w?Math.min(a.w,n):n);b.x=Math.min(a.x,n-b.w);return b}).sort(byPlace),out=hold?[hold]:[];
  if(!set.length&&!hold){// noch nichts verschoben: gleich breite Spalten, die kürzeste kommt zuerst dran
   const k=Math.max(1,Math.min(items.length,Math.floor(n/4))),W=Array.from({length:k},(_,i)=>Math.floor(n/k)+(i<n%k?1:0)),H=W.map(()=>0);
@@ -493,11 +494,34 @@ function arrange(items,n,hold){
  for(const a of items)if(a.x===null&&a.id!==hold?.id){const b=size(a,usual(n));b.x=0;b.y=Math.max(0,...out.map(o=>o.y+o.h));out.push(b)}// neue Gruppen kommen ganz unten hin
  return out;
 }
+// Wer bei schmalem Fenster selbst umordnet, ändert nur diese Fensterbreite (g.sm, g.lm: Platz und Spaltenzahl), die grosse Anordnung bleibt
+const spots=n=>{const k=side(),h=here(),m=k+'m';return h.every(g=>!g[k]||g[k][0]+g[k][2]<=n)?k:h.some(g=>g[m]?.[3]===n)?m:k+'?'};
+const fits=(items,n)=>items.every(a=>a.x===null||a.x+a.w<=n);
+// Das Fenster ist schmaler als die Anordnung: in derselben Lesefolge neu und dicht zusammenstellen. Probiert verschiedene Spaltenzahlen und nimmt, was am wenigsten Löcher, Höhe und fremde Breiten hat.
+let fitted=['',null];
+function refit(items,n){
+ const key=JSON.stringify([items,n]);if(fitted[0]===key)return fitted[1].map(v=>({...v}));
+ const N=Math.max(...items.map(a=>a.x===null?0:a.x+a.w)),all=new Set(items.filter(a=>a.x!==null&&!a.w).map(a=>a.id)),s=arrange(items,N).sort(byPlace).map(a=>({...a,full:all.has(a.id)||a.w>=N,was:Math.min(a.w,n)}));
+ const size=(a,w)=>({...a,w,h:tall(a.kind,a.c,w)});let best=null,low=Infinity;
+ for(let k=1;k<=Math.max(1,Math.floor(n/2));k++)for(const round of [Math.round,Math.ceil])for(const grow of [false,true]){
+  const at=Array.from({length:k+1},(_,i)=>Math.round(i*n/k)),H=Array(n).fill(0),out=[];
+  for(const a of s){// an die oberste freie Stelle, bei gleicher Höhe nach links
+   const m=a.full?k:Math.max(1,Math.min(k,round(a.was*k/n-.01)));let b=null;
+   for(let i=0;i+m<=k;i++){const c=size(a,at[i+m]-at[i]);c.x=at[i];c.y=0;for(let o;o=out.find(o=>hit(c,o));)c.y=o.y+o.h;if(!b||c.y<b.y)b=c}
+   out.push(b);
+  }
+  if(grow)for(const a of out){const ok=b=>b.x>=0&&b.x+b.w<=n&&!out.some(o=>o!==a&&hit(b,o));for(const d of [0,1])for(;ok({...a,x:a.x-d,w:a.w+1});){a.x-=d;a.w++}a.h=tall(a.kind,a.c,a.w)}
+  let used=0,cost=0;for(const a of out){for(let x=a.x;x<a.x+a.w;x++)H[x]=Math.max(H[x],a.y+a.h);used+=a.w*a.h;cost+=a.full?0:3*Math.max(0,a.was-a.w)+(a.w<3&&a.was>2?9:0)+.5*Math.max(0,a.w-a.was)}
+  cost+=n*Math.max(...H)+3*(H.reduce((x,y)=>x+y,0)-used)+(H.includes(0)?4*n:0);
+  if(cost<low-.01){low=cost;best=out}
+ }
+ const by=new Map(best.map(({full,was,...a})=>[a.id,a])),res=items.map(a=>by.get(a.id));fitted=[key,res.map(v=>({...v}))];return res;
+}
 let view=[],base=null,lastW=0;// was wo steht, und beim Ziehen die Ausgangslage
 const secOf=id=>document.querySelector(`#list [data-gr="${id}"]`);
-function items(){const k=side();return here().map(g=>{const p=base?.find(b=>b.id===g.id),q=g[k];return {id:g.id,kind:g.type?'='+rowsOf(g):g.kind||'',c:secOf(g.id)?.querySelectorAll('.t[data-l]').length??g.links.length,...(p?{x:p.x,y:p.y,w:p.w}:q?{x:q[0],y:q[1],w:q[2]}:{x:null,y:0,w:0})}})}
+function items(n){const k=spots(n);return here().map(g=>{const p=base?.find(b=>b.id===g.id),m=g[k],q=k.endsWith('m')?m?.[3]===n&&m:g[k[0]];return {id:g.id,kind:g.type?'='+rowsOf(g):g.kind||'',c:secOf(g.id)?.querySelectorAll('.t[data-l]').length??g.links.length,...(p?{x:p.x,y:p.y,w:p.w}:q?{x:q[0],y:q[1],w:q[2]}:{x:null,y:0,w:0})}})}
 function layout(hold){
- if($('list').hidden||!here().length)return;const b=board();lastW=b.W;view=arrange(items(),b.n,hold);const a=document.activeElement;
+ if($('list').hidden||!here().length)return;const b=board();lastW=b.W;view=arrange(items(b.n),b.n,hold);const a=document.activeElement;
  $('list').style.setProperty('--z',b.z);
  if(!drag){const s=[...view].sort(byPlace).map(v=>secOf(v.id));if(s.some((e,i)=>e!==$('list').children[i])){$('list').append(...s);if(a!==document.activeElement&&a.isConnected)a.focus({preventScroll:true})}}// Tabulator geht, wie man liest
  const seen=editing?view:fold(view);
@@ -533,7 +557,7 @@ function turn(id){
 function pageMenuOf(p){const a=S.pages,i=a.indexOf(p),mv=d=>change(()=>{settlePages();[a[i],a[i+d]]=[a[i+d],a[i]]});return [
  ['pen','Umbenennen',()=>nameSheet('Seite umbenennen',p.name,n=>change(()=>p.name=n))],i>0&&['left','Nach links',()=>mv(-1)],i<a.length-1&&['right','Nach rechts',()=>mv(1)],['plus','Neue Seite',newPage],null,
  a.length>1&&['trash','Entfernen',()=>{const to=a[i?i-1:1],n=S.groups.filter(g=>pageOf(g)===p.id).length;change(()=>{settlePages();S.groups.forEach(g=>{if(g.page===p.id)move(g,to.id)});S.pages=a.filter(x=>x!==p);if(cur===p.id)cur=to.id},n?`Seite entfernt, ihr Inhalt ist jetzt auf «${to.name}»`:`Seite «${p.name}» entfernt`)},'red']].filter(v=>v===null||v)}
-const move=(g,id)=>{g.page=id;delete g.s;delete g.l};
+const move=(g,id)=>{g.page=id;for(const k of ['s','l','sm','lm'])delete g[k]};
 function toPage(g,id){const p=S.pages.find(p=>p.id===id);if(!p||pageOf(g)===id)return;change(()=>{settlePages();move(g,id)},`«${g.name}» ist jetzt auf «${p.name}»`)}
 function newPage(){if(S.pages.length>=20)return;nameSheet('Neue Seite','',n=>{const p={id:uid(),name:n};change(()=>{settlePages();S.pages.push(p)});turn(p.id)})}
 function nameSheet(title,val,done){openSheet(`<h2 id="dt">${esc(title)}</h2><label class="l" for="fn">Name</label><input id="fn" value="${esc(val)}"><div class="row end"><button class="btn" data-x>Abbrechen</button><button class="btn pri" id="ok">Speichern</button></div>`,()=>{$('ok').onclick=()=>{const n=$('fn').value.trim();if(!n){$('fn').focus();return}closeSheet();done(n)}})}
@@ -634,7 +658,7 @@ function bulkSheet(text=''){
 const addMenu=()=>[['folder','Gruppe mit Links',()=>groupSheet()],...Object.entries(TYPE).map(([k,v])=>[v[1],v[0],()=>addTile(k)]),null,['paste','Mehrere Links einfügen',()=>bulkSheet()],['pages','Neue Seite',newPage]];
 const free=()=>here().some(g=>g[side()]);
 // Schreibt fest, wo die Gruppen gerade stehen
-function pin(v,n){const k=side();v.forEach(a=>{const g=G(a.id);if(g)g[k]=[a.x,a.y,a.w>=n?0:a.w]})}
+function pin(v,n){const k=side(),big=spots(n)===k;v.forEach(a=>{const g=G(a.id),p=[a.x,a.y,a.w>=n?0:a.w];if(g)g[big?k:k+'m']=big?p:[...p,n]})}
 function replace(v,msg){const at=slots(),n=board().n;change(()=>pin(v,n),msg);settle(at)}
 function aim(me,from,path,others,n){
  // others ist die Ausgangslage ohne die gezogene Gruppe. Was ihr im Weg von ihrem alten Platz nach unten liegt, rückt hinauf und bleibt dort.
@@ -654,7 +678,7 @@ function nudge(id,dx,dy){
 }
 function setWidth(id,w){const n=board().n,me=view.find(v=>v.id===id),x=Math.min(me.x,n-w);replace(arrange(view,n,{...me,x,w,h:tall(me.kind,me.c,w)}))}
 function closeGaps(){const o=[];[...view].sort(byPlace).forEach(a=>{const b={...a};while(b.y>0&&!o.some(p=>hit(p,{...b,y:b.y-1})))b.y--;o.push(b)});replace(o,'Lücken geschlossen')}
-function autoOrder(){const at=slots(),k=side(),s=[...view].sort(byPlace).map(v=>v.id);change(()=>{const h=here().sort((a,b)=>s.indexOf(a.id)-s.indexOf(b.id)),on=new Set(h);let i=0;S.groups=S.groups.map(g=>on.has(g)?h[i++]:g);h.forEach(g=>delete g[k])},'Gruppen automatisch geordnet');settle(at)}
+function autoOrder(){const at=slots(),k=side(),n=board().n;if(spots(n)!==k){change(()=>here().forEach(g=>delete g[k+'m']),'Gruppen automatisch geordnet');settle(at);return}const s=[...view].sort(byPlace).map(v=>v.id);change(()=>{const h=here().sort((a,b)=>s.indexOf(a.id)-s.indexOf(b.id)),on=new Set(h);let i=0;S.groups=S.groups.map(g=>on.has(g)?h[i++]:g);h.forEach(g=>{delete g[k];delete g[k+'m']})},'Gruppen automatisch geordnet');settle(at)}
 function resize(d){const v=Math.round((size()+d)*10)/10;if(v<.7||v>1.4)return;const at=slots();quiet(()=>S.size[side()]=v);layout();stepper();settle(at)}
 function stepper(){const v=size();document.querySelectorAll('.step').forEach(e=>{if(!e.firstChild){e.innerHTML=`<button aria-label="Gruppen kleiner">${gl('minus')}</button><output aria-live="polite"></output><button aria-label="Gruppen grösser">${gl('plus')}</button>`;e.children[0].onclick=()=>resize(-.1);e.children[2].onclick=()=>resize(.1)}e.children[0].disabled=v<=.7;e.children[1].textContent=Math.round(v*100)+' %';e.children[2].disabled=v>=1.4})}
 
